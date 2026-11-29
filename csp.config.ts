@@ -16,12 +16,18 @@ type FetchDirective =
 
 /** Extra origins allowed on top of 'self', per directive. */
 export const allowedOrigins: Record<FetchDirective, readonly string[]> = {
-  'connect-src': [],
+  'connect-src': [
+    // Microsoft sign-in: metadata and token endpoint (MSAL), add-todo-to-google-tasks-migration.
+    'https://login.microsoftonline.com',
+    // Microsoft Graph To Do API (read-only).
+    'https://graph.microsoft.com',
+  ],
   'script-src': [],
   'style-src': [],
   'img-src': [],
   'font-src': [],
-  'frame-src': [],
+  // MSAL silent token renewal falls back to a hidden iframe on the sign-in origin.
+  'frame-src': ['https://login.microsoftonline.com'],
 }
 
 /**

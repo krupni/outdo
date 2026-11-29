@@ -16,6 +16,15 @@ export default defineConfig({
     tailwindcss(),
     cspPlugin(),
   ],
+  build: {
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        // MSAL 5 redirect bridge for popup sign-in (see src/redirect-bridge.ts).
+        redirect: fileURLToPath(new URL('./redirect.html', import.meta.url)),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

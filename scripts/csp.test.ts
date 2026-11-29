@@ -9,11 +9,18 @@ function directive(csp: string, name: string): string | undefined {
 }
 
 describe('Content Security Policy', () => {
-  it('baseline allowlist contains only the app origin', () => {
-    for (const origins of Object.values(allowedOrigins)) expect(origins).toEqual([])
-    const csp = buildCsp()
-    expect(csp).not.toMatch(/https?:/)
-    expect(directive(csp, 'connect-src')).toBe("connect-src 'self'")
+  it('allows exactly the documented origins (design.md of each change)', () => {
+    expect(allowedOrigins).toEqual({
+      'connect-src': ['https://login.microsoftonline.com', 'https://graph.microsoft.com'],
+      'script-src': [],
+      'style-src': [],
+      'img-src': [],
+      'font-src': [],
+      'frame-src': ['https://login.microsoftonline.com'],
+    })
+    for (const origins of Object.values(allowedOrigins)) {
+      for (const origin of origins) expect(origin).toMatch(/^https:\/\/[a-z0-9.-]+$/)
+    }
   })
 
   it('never allows inline or eval scripts', () => {

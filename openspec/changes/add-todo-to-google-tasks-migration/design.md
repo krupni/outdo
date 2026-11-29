@@ -45,6 +45,12 @@ CSP additions: `connect-src` → `login.microsoftonline.com`,
 
 ### Microsoft auth: MSAL.js with popup, sessionStorage cache
 
+_Implementation note (MSAL 5):_ popup sign-in goes through a redirect
+bridge page, `redirect.html`, which calls `broadcastResponseToMainFrame()`;
+the registered SPA redirect URI is `<origin><base>redirect.html`. Only
+`@azure/msal-browser` is used: `@azure/msal-react` would let UI components
+reach MSAL directly, bypassing the `AuthProvider` port (ADR 0003).
+
 `@azure/msal-browser` + `@azure/msal-react`, authority `common` so both
 personal and work accounts work. Popup instead of redirect so in-memory wizard
 state survives sign-in. `cacheLocation: "sessionStorage"` — tokens vanish
@@ -213,6 +219,12 @@ accident. `docs/self-hosting.md` walks through both registrations
 - [Duplicate detection by fingerprint could match a pre-existing identical
   task when merging into an existing list] → Fingerprint lookup is limited to
   tasks created after the run started.
+
+- [Microsoft blocks user consent for multitenant apps without a verified
+  publisher in work/school tenants] → Personal Microsoft accounts work;
+  work/school users see "admin approval required" (spec scenario) and can
+  ask their administrator. Publisher verification needs a Microsoft partner
+  ID and is a later step for the hosted instance.
 
 ## Migration Plan
 

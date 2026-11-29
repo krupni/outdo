@@ -50,6 +50,14 @@ Everything runs locally with Node — no Docker needed.
   installs cannot switch to pnpm 12 automatically, and Corepack cannot run
   pnpm 12 either.
 
+**Configuration**
+
+Copy `.env.example` to `.env.local` and set `VITE_MS_CLIENT_ID` to the
+Application (client) ID of a Microsoft Entra app registration (platform
+**Single-page application**, redirect URI `http://localhost:5173/redirect.html`,
+API permission `Tasks.Read`). Without it the app runs, but Microsoft sign-in
+is disabled.
+
 **Commands**
 
 ```bash

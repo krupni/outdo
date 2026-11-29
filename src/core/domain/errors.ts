@@ -12,10 +12,22 @@ export type ProviderErrorKind = 'auth' | 'throttled' | 'transient' | 'permanent'
 
 export type Provider = 'microsoft' | 'google'
 
+/** Why sign-in failed, so the UI can explain it (spec: microsoft-todo-source). */
+export type AuthFailureReason =
+  | 'cancelled'
+  | 'popupBlocked'
+  | 'busy'
+  | 'consentDeclined'
+  | 'adminConsentRequired'
+  | 'signInRequired'
+  | 'unknown'
+
 export interface ProviderErrorOptions {
   provider: Provider
   status?: number
   retryAfterMs?: number
+  /** For `auth` errors: why, in UI terms. */
+  reason?: AuthFailureReason
   cause?: unknown
 }
 
@@ -25,6 +37,7 @@ export class ProviderError extends Error {
   readonly provider: Provider
   readonly status: number | undefined
   readonly retryAfterMs: number | undefined
+  readonly reason: AuthFailureReason | undefined
 
   constructor(kind: ProviderErrorKind, message: string, options: ProviderErrorOptions) {
     super(message, { cause: options.cause })
@@ -32,6 +45,7 @@ export class ProviderError extends Error {
     this.provider = options.provider
     this.status = options.status
     this.retryAfterMs = options.retryAfterMs
+    this.reason = options.reason
   }
 
   /** Worth retrying automatically (the engine may still give up after a limit). */
