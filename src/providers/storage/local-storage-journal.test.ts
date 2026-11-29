@@ -30,7 +30,7 @@ class MemoryStorage implements Storage {
   }
 }
 
-const key = 'op1-0123456789abcdef0123456789ab'
+const key = 'op2-0123456789abcdef0123456789abcdef'
 
 describe('LocalStorageJournal', () => {
   it('stores exactly the key → value pair under its prefix, nothing else', () => {
@@ -40,14 +40,14 @@ describe('LocalStorageJournal', () => {
     journal.set(key, 'g-task-1')
     expect(storage.entries()).toEqual({ [`${JOURNAL_PREFIX}${key}`]: 'g-task-1' })
     expect(journal.get(key)).toBe('g-task-1')
-    expect(journal.get('op1-unknown')).toBeUndefined()
+    expect(journal.get('op2-unknown')).toBeUndefined()
   })
 
   it('clears only its own entries and keeps other app data', () => {
     const storage = new MemoryStorage()
     storage.setItem('relist-theme', 'dark')
     const journal = new LocalStorageJournal(storage)
-    for (let i = 0; i < 5; i++) journal.set(`op1-${i}`, `g-${i}`)
+    for (let i = 0; i < 5; i++) journal.set(`op2-${i}`, `g-${i}`)
     journal.clear()
     expect(storage.entries()).toEqual({ 'relist-theme': 'dark' })
   })

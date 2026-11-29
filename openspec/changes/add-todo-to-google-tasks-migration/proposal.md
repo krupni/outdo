@@ -69,7 +69,8 @@ is introduced by `scaffold-web-app`.)
   machine, session, journal), `src/providers/{http,microsoft,google,storage}/`,
   `src/app/composition.ts` and wizard steps in `src/app/wizard/`.
 - New dependencies: `@azure/msal-browser`, `@azure/msal-react`, `valibot`
-  (runtime validation of API responses, ADR 0004); dev: `msw` for adapter
+  (runtime validation of API responses, ADR 0004), `html-to-text`,
+  `@date-fns/tz`, `@noble/hashes` (ADR 0012); dev: `msw` for adapter
   tests. Google Identity Services is loaded as a script from
   `accounts.google.com`.
 - External setup: an Azure app registration (SPA platform) and a Google Cloud

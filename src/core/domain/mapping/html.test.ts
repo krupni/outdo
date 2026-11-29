@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeEntities, htmlToText } from './html'
+import { htmlToText } from './html'
 
 describe('htmlToText', () => {
   it.each([
@@ -27,7 +27,7 @@ describe('htmlToText', () => {
   it('renders unordered and ordered lists', () => {
     const html =
       '<p>Shopping:</p><ul><li>milk</li><li>bread</li></ul><ol><li>wash</li><li>dry</li></ol>'
-    expect(htmlToText(html)).toBe('Shopping:\n- milk\n- bread\n1. wash\n2. dry')
+    expect(htmlToText(html)).toBe('Shopping:\n- milk\n- bread\n 1. wash\n 2. dry')
   })
 
   it('indents nested lists', () => {
@@ -37,23 +37,17 @@ describe('htmlToText', () => {
 
   it('decodes entities after removing tags, so escaped markup stays text', () => {
     expect(htmlToText('<p>Tom &amp; Jerry &lt;3 &#169; &#x1F600;&nbsp;!</p>')).toBe(
-      'Tom & Jerry <3 © 😀 !',
+      'Tom & Jerry <3 © 😀\u00a0!', // &nbsp; stays a non-breaking space
     )
     expect(htmlToText('&lt;b&gt;not bold&lt;/b&gt;')).toBe('<b>not bold</b>')
   })
 
-  it('separates table cells with spaces and rows with lines', () => {
+  it('lays tables out in aligned columns', () => {
     const html = '<table><tr><th>Item</th><th>Qty</th></tr><tr><td>milk</td><td>2</td></tr></table>'
-    expect(htmlToText(html)).toBe('Item Qty\nmilk 2')
+    expect(htmlToText(html)).toBe('Item   Qty\nmilk   2')
   })
 
   it('returns an empty string for empty markup', () => {
     expect(htmlToText('<html><body><p> </p></body></html>')).toBe('')
-  })
-})
-
-describe('decodeEntities', () => {
-  it('leaves unknown and invalid entities untouched', () => {
-    expect(decodeEntities('&bogus; &#0; &#xFFFFFFF;')).toBe('&bogus; &#0; &#xFFFFFFF;')
   })
 })

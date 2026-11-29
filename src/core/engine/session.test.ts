@@ -426,7 +426,7 @@ describe('MigrationSession — resume without duplicates (spec: re-run after int
     ])
     expect(journal.writes).toHaveLength(6) // pending + created for list, task and subtask
     for (const [key, value] of journal.writes) {
-      expect(key).toMatch(/^op1-[0-9a-f]{28}$/)
+      expect(key).toMatch(/^op2-[0-9a-f]{32}$/)
       const allowed = /^pending:\d+$/.test(value) || googleIds.has(value)
       expect(allowed, `unexpected journal value ${value}`).toBe(true)
     }

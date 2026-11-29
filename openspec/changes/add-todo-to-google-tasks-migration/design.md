@@ -151,8 +151,11 @@ keeps the spec's "calendar date in the task's original time zone":
 - a non-midnight value in any other zone keeps its own date and time.
 
 Times written to notes carry their zone, e.g. `Due time: 15:30
-(Europe/Berlin)`. Windows zone names are mapped to IANA with a table
-generated from Unicode CLDR `windowsZones.xml` (`mapping/windows-zones.ts`).
+(Europe/Berlin)`. Zone and DST arithmetic uses `@date-fns/tz` (`TZDate`); Windows zone names
+are mapped to IANA with a table generated from Unicode CLDR
+`windowsZones.xml` (`mapping/windows-zones.ts`). HTML bodies are converted
+with `html-to-text`; operation keys are SHA-256 from `@noble/hashes`
+(ADR 0012).
 
 ### Ordering
 

@@ -1,3 +1,4 @@
+import { TZDate } from '@date-fns/tz'
 import type { IsoDate, IsoInstant, ZonedDateTime } from '../models'
 import { WINDOWS_TO_IANA } from './windows-zones'
 
@@ -55,49 +56,22 @@ export function toIanaZone(zone: string): string | undefined {
   return isValidIanaZone(name) ? name : undefined
 }
 
-const formatters = new Map<string, Intl.DateTimeFormat>()
-
+/** Wall clock of an instant in a zone (zone and DST rules from @date-fns/tz, ADR 0012). */
 function wallClockAt(instantMs: number, zone: string): WallClock {
-  let formatter = formatters.get(zone)
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: zone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
-    formatters.set(zone, formatter)
-  }
-  const parts: Record<string, number> = {}
-  for (const part of formatter.formatToParts(instantMs)) {
-    if (part.type !== 'literal') parts[part.type] = Number(part.value)
-  }
+  const d = new TZDate(instantMs, zone)
   return {
-    year: parts.year ?? 0,
-    month: parts.month ?? 0,
-    day: parts.day ?? 0,
-    hour: parts.hour ?? 0,
-    minute: parts.minute ?? 0,
-    second: parts.second ?? 0,
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate(),
+    hour: d.getHours(),
+    minute: d.getMinutes(),
+    second: d.getSeconds(),
   }
 }
 
-const utcMs = (w: WallClock) => Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second)
-
-/** Offset of `zone` from UTC at the given instant, in ms. */
-function offsetMs(instantMs: number, zone: string): number {
-  return utcMs(wallClockAt(instantMs, zone)) - instantMs
-}
-
+/** The instant a wall-clock time in a zone refers to. */
 function wallClockToInstantMs(w: WallClock, zone: string): number {
-  const guess = utcMs(w)
-  // Two passes settle the offset around DST changes.
-  const first = guess - offsetMs(guess, zone)
-  return guess - offsetMs(first, zone)
+  return new TZDate(w.year, w.month - 1, w.day, w.hour, w.minute, w.second, zone).getTime()
 }
 
 /** Absolute instant of a Graph date-time; undefined if it cannot be parsed. */

@@ -1,3 +1,5 @@
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 import type { JournalStore } from '../ports'
 
 /**
@@ -7,26 +9,14 @@ import type { JournalStore } from '../ports'
  * Only these opaque strings are stored — never titles, notes or other content.
  */
 
-/** cyrb53: small, fast, well-distributed 53-bit string hash (public domain). */
-function cyrb53(input: string, seed: number): number {
-  let h1 = 0xdeadbeef ^ seed
-  let h2 = 0x41c6ce57 ^ seed
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i)
-    h1 = Math.imul(h1 ^ ch, 2654435761)
-    h2 = Math.imul(h2 ^ ch, 1597334677)
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  return 4294967296 * (2097151 & h2) + (h1 >>> 0)
-}
-
-const hex = (n: number) => n.toString(16).padStart(14, '0')
-
-/** Stable, opaque key for one create operation. Same parts → same key. */
+/**
+ * Stable, opaque key for one create operation: SHA-256 (@noble/hashes,
+ * audited, ADR 0012) of the parts, truncated to 128 bits. Same parts → same
+ * key; ids cannot be read back from it.
+ */
 export function operationKey(parts: readonly string[]): string {
-  const input = parts.join('\u0000')
-  return `op1-${hex(cyrb53(input, 1))}${hex(cyrb53(input, 2))}`
+  const digest = sha256(utf8ToBytes(parts.join('\u0000')))
+  return `op2-${bytesToHex(digest).slice(0, 32)}`
 }
 
 export interface MigrationAccounts {

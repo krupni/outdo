@@ -8,7 +8,7 @@ describe('operationKey', () => {
   it('is stable and opaque', () => {
     const key = operationKey(['AAMkADRmZjk-list', 'task-42'])
     expect(key).toBe(operationKey(['AAMkADRmZjk-list', 'task-42']))
-    expect(key).toMatch(/^op1-[0-9a-f]{28}$/)
+    expect(key).toMatch(/^op2-[0-9a-f]{32}$/)
     expect(key).not.toContain('AAMkADRmZjk')
   })
 
