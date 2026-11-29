@@ -45,7 +45,7 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 - [ ] 6.1 Add `Discovery` (source lists with cheap task counts via `SourceReader.countTasks`, two lists at a time, per-list read errors with retry; full task reads only for selected lists in `load()`), a retry/wait observer from the HTTP clients surfaced in the snapshot, `composition.ts` wiring real adapters, and `wizard/useStore.ts` (`useSyncExternalStore`); verify engine tests for discovery and a hook test with a fake session
 - [ ] 6.2 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with a fake `AuthProvider`
-- [ ] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
+- [x] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
 - [ ] 6.4 Connect Google step; verify component tests with a fake `AuthProvider`
 - [ ] 6.5 Review step (per-list target, conflicts with merge/new choice, loss totals, subtask and metadata options, estimated requests); verify the start button is the only path to the first write
 - [ ] 6.6 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake session snapshots
