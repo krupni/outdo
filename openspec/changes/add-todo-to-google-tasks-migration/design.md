@@ -117,16 +117,25 @@ recorded, anonymized fixtures in `__fixtures__/`.
 
 ### Exactly-once via a journal
 
-Operation key = hash of (Microsoft account home ID, Google account ID,
-source list ID, source task ID or checklist item ID). Journal in
-`localStorage` maps operation key → created Google ID. Before each create
-the engine checks the journal; after a successful create it writes the entry
-immediately. Only opaque IDs are stored.
+Operation key = hash of (Microsoft account id, Google account id, source
+list id, source task id or checklist item id). The journal in `localStorage`
+maps an operation key to `pending:<epoch ms>` before a create and to the
+Google id after it (ADR 0008, ADR 0011). Values that are neither are ignored,
+so tampered storage cannot inject ids into API calls.
 
-Edge case: request succeeded at Google but the response was lost (network
-drop). On retry the engine first lists the target list's tasks updated since
-the run started and matches by title + notes fingerprint computed in memory,
-to avoid a duplicate.
+A create whose response was lost, or a pending key found after a reload, is
+resolved by listing the target list's tasks updated since the pending time
+(minus 5 minutes for clock skew) and matching title, notes and parent that
+no other operation claimed. The fingerprint is compared in memory, never
+stored. The session also remembers ids in memory before writing the journal,
+and stops the run (`journalUnavailable`) if storage refuses a write.
+
+Only the latest run loop may act (run counter); `start`, `load`, `reset`
+and `resume` wait for an in-flight request of a previous loop, and the
+snapshot exposes `busy` while one is still finishing.
+
+Known limitation: lists have no "updated since" lookup, so a list whose
+create response was lost may be created twice.
 
 ### Due dates
 
@@ -155,9 +164,12 @@ this is documented as a known limitation.
 ### Pacing and retries
 
 One shared HTTP helper per provider: sequential requests, ~5 writes/s to
-Google, exponential backoff with jitter on 429/403 `rateLimitExceeded`/5xx,
-honor `Retry-After` for Graph 429s, max 6 attempts, then mark the item failed
-and continue.
+Google, exponential backoff with jitter, `Retry-After` honored. Reads retry
+429/5xx/network errors. Writes retry only failures that certainly were not
+applied (429, 403 `rateLimitExceeded`); a write failure that may have been
+applied is thrown at once as `transient` (ADR 0011). In the engine, a final
+`throttled` pauses the run as `rateLimited`; repeated ambiguous failures
+pause it as `offline`; `permanent` marks the item failed and continues.
 
 ### Notes metadata block
 

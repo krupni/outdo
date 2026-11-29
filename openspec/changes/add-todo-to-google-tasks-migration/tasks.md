@@ -14,21 +14,21 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 ## 2. Ports and engine (`src/core/ports.ts`, `src/core/engine`)
 
-- [ ] 2.1 Declare ports `SourceReader`, `TargetWriter`, `JournalStore`, `AuthProvider`, `Clock` and in-memory fakes for tests; verify `pnpm typecheck` and `pnpm lint` (layer rules) pass
-- [ ] 2.2 Implement `plan()` producing ordered operations with stable keys, validating `MappingOptions.timeZone` and flagging selected source lists that share a name; verify tests for selection, completed-task exclusion, merge targets, duplicate names and loss totals
-- [ ] 2.3 Implement the state machine (`transition(state, event)`) for idle, reading, ready, running, paused, needsReauth, done, cancelled, failed; verify a test for every allowed transition and that illegal events are rejected
-- [ ] 2.4 Implement `journal.ts` (operation-key hashing, exactly-once check); verify tests that no title or notes text is ever passed to `JournalStore`
-- [ ] 2.5 Implement `session.ts` (`run`, `pause`, `resume`, `cancel`, `retryFailed`, `subscribe`/`getSnapshot`, reauth pause, error-kind handling); verify tests with fakes, including interruption at 40/100 and a resume creating exactly 60
-- [ ] 2.6 Implement lost-response duplicate check by fingerprint; verify a test where the fake writer drops a response after creating the task
+- [x] 2.1 Declare ports `SourceReader`, `TargetWriter`, `JournalStore`, `AuthProvider`, `Clock` and in-memory fakes for tests; verify `pnpm typecheck` and `pnpm lint` (layer rules) pass
+- [x] 2.2 Implement `plan()` producing ordered operations with stable keys, validating `MappingOptions.timeZone` and flagging selected source lists that share a name; verify tests for selection, completed-task exclusion, merge targets, duplicate names and loss totals
+- [x] 2.3 Implement the state machine (`transition(state, event)`) for idle, reading, ready, running, paused, needsReauth, done, cancelled, failed; verify a test for every allowed transition and that illegal events are rejected
+- [x] 2.4 Implement `journal.ts` (operation-key hashing, exactly-once check); verify tests that no title or notes text is ever passed to `JournalStore`
+- [x] 2.5 Implement `session.ts` (`run`, `pause`, `resume`, `cancel`, `retryFailed`, `subscribe`/`getSnapshot`, reauth pause, error-kind handling); verify tests with fakes, including interruption at 40/100 and a resume creating exactly 60
+- [x] 2.6 Implement lost-response duplicate check by fingerprint; verify a test where the fake writer drops a response after creating the task
 
 ## 3. Shared adapters (`src/providers/http`, `src/providers/storage`)
 
-- [ ] 3.1 Add `msw` (dev); implement `http-client.ts` (token injection, backoff with jitter, `Retry-After`, mapping to `ProviderError` kinds); verify MSW tests for 401, 403 rate limit, 429 with `Retry-After`, 5xx and network errors
+- [ ] 3.1 Add `msw` (dev); implement `http-client.ts` with a `TokenSource` (token injection; tokens never in errors), backoff with jitter and `Retry-After`; reads retry 429/5xx/network, writes retry only 429/403 `rateLimitExceeded` and throw ambiguous failures at once as `transient` (ADR 0011); map errors to `ProviderError` kinds with messages free of bodies, URLs and tokens; verify MSW tests for 401, 403 rate limit, 429 with `Retry-After`, 5xx on read vs write, and network errors
 - [ ] 3.2 Implement `local-storage-journal.ts` (`JournalStore`, clear all); verify tests that only key→ID pairs are stored
 
 ## 4. Microsoft adapter (read-only, `src/providers/microsoft`)
 
-- [ ] 4.1 Add `@azure/msal-browser`, `@azure/msal-react`, `valibot`; implement `auth.ts` (authority `common`, sessionStorage, popup, `Tasks.Read`) as an `AuthProvider`, `VITE_MS_CLIENT_ID` in `.env.example`; verify sign-in works against a test Azure app registration
+- [ ] 4.1 Add `@azure/msal-browser`, `@azure/msal-react`, `valibot`; implement `auth.ts` (authority `common`, sessionStorage, popup, `Tasks.Read`) as an `AuthProvider` plus a `TokenSource` for the HTTP client, `VITE_MS_CLIENT_ID` in `.env.example`; verify sign-in works against a test Azure app registration
 - [ ] 4.2 Add Microsoft origins to `csp.config.ts`; verify the built policy contains exactly the documented origins and `pnpm smoke` passes
 - [ ] 4.3 Write Valibot schemas in `dto.ts` for lists, tasks (with checklist items and linked resources) and attachments; verify tests that a malformed response fails with a field-level error
 - [ ] 4.4 Implement `reader.ts` (`SourceReader`: paging, expanded checklist, per-task fallback, attachment names, GET-only); verify MSW tests with recorded anonymized fixtures, including a list > 100 tasks
@@ -36,14 +36,14 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 ## 5. Google adapter (`src/providers/google`)
 
-- [ ] 5.1 Load GIS, implement `auth.ts` (memory-only token, expiry tracking, re-auth, revoke) as an `AuthProvider`, `VITE_GOOGLE_CLIENT_ID` in `.env.example`; verify sign-in and revoke against a test Google OAuth client
+- [ ] 5.1 Load GIS, implement `auth.ts` (memory-only token, expiry tracking, re-auth, revoke) as an `AuthProvider` plus a `TokenSource` for the HTTP client, `VITE_GOOGLE_CLIENT_ID` in `.env.example`; verify sign-in and revoke against a test Google OAuth client
 - [ ] 5.2 Add Google origins to `csp.config.ts`; verify the built policy and that sign-in works under the CSP
 - [ ] 5.3 Write Valibot schemas in `dto.ts` for task lists and tasks; verify malformed-response tests
 - [ ] 5.4 Implement `writer.ts` (`TargetWriter`: list lists, create list, create task with `parent` and `previous`, pacing); verify MSW tests assert order and parent parameters
 
 ## 6. Wizard UI (`src/app`)
 
-- [ ] 6.1 Add `composition.ts` wiring real adapters and `wizard/useMigration.ts` (`useSyncExternalStore`); verify a hook test with a fake session
+- [ ] 6.1 Add session `discover()` (source lists with task counts, existing Google lists, per-list read errors with a skip option, reused by `load()`), a retry/wait observer from the HTTP clients surfaced in the snapshot, `composition.ts` wiring real adapters, and `wizard/useMigration.ts` (`useSyncExternalStore`); verify engine tests for discovery and a hook test with a fake session
 - [ ] 6.2 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with a fake `AuthProvider`
 - [ ] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
 - [ ] 6.4 Connect Google step; verify component tests with a fake `AuthProvider`

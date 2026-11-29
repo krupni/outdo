@@ -4,6 +4,9 @@
  * - throttled: rate limited; retry after `retryAfterMs` if given.
  * - transient: network error or 5xx; retry with backoff.
  * - permanent: the request itself is wrong (4xx); retrying will not help.
+ *
+ * `message` is for developers and must never contain a response body, URL,
+ * token or task content: the UI shows its own text based on `kind`.
  */
 export type ProviderErrorKind = 'auth' | 'throttled' | 'transient' | 'permanent'
 
