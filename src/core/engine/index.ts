@@ -5,6 +5,12 @@ export {
   Discovery,
   type DiscoverySnapshot,
 } from './discovery'
+export {
+  type ExportProgress,
+  ExportReadError,
+  type ExportRequest,
+  runExport,
+} from './export'
 export { type ItemError, toItemError } from './item-error'
 export { Journal, keys, type MigrationAccounts, operationKey } from './journal'
 export {

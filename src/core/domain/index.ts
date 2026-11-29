@@ -1,5 +1,6 @@
 // Public API of the domain layer. Engine and adapters import from here.
 export * from './errors'
+export type { ExportFile, ExportFormat, ExportList, ExportOptions } from './export/types'
 export { type LocalDateTime, toGoogleDueDate, toIanaZone, zonedToInstant } from './mapping/dates'
 export { htmlToText } from './mapping/html'
 export {
