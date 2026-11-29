@@ -61,6 +61,29 @@ describe('GraphReader.readLists', () => {
   })
 })
 
+describe('GraphReader.countTasks', () => {
+  it('counts with ids and statuses only, across pages', async () => {
+    const queries: string[] = []
+    server.use(
+      http.get(tasksUrl('L'), ({ request }) => {
+        const params = new URL(request.url).searchParams
+        queries.push(params.get('$select') ?? '')
+        return params.has('$skiptoken')
+          ? HttpResponse.json({ value: [{ id: 't3', status: 'completed' }] })
+          : HttpResponse.json({
+              value: [
+                { id: 't1', status: 'notStarted' },
+                { id: 't2', status: 'completed' },
+              ],
+              '@odata.nextLink': `${tasksUrl('L')}?$select=id,status&$skiptoken=2`,
+            })
+      }),
+    )
+    await expect(reader().countTasks('L')).resolves.toEqual({ total: 3, completed: 2 })
+    expect(queries).toEqual(['id,status', 'id,status'])
+  })
+})
+
 describe('GraphReader.readTasks', () => {
   it('converts a rich task to the domain model', async () => {
     let query: URLSearchParams | undefined

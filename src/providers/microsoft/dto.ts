@@ -95,6 +95,12 @@ export const TodoTask = v.object({
 
 export const AttachmentName = v.object({ name: nullishString })
 
+/** For counting: only what $select=id,status returns. */
+export const TaskStatusOnly = v.object({
+  id: v.string(),
+  status: v.fallback(v.string(), 'notStarted'),
+})
+
 /** One page of a Graph collection. */
 export function page<T extends v.GenericSchema>(item: T) {
   return v.object({

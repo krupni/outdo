@@ -1,4 +1,4 @@
-import { isProviderError, type ListMapping, type Provider, type SourceTask } from '../domain'
+import { isProviderError, type ListMapping, type Provider } from '../domain'
 import type {
   Clock,
   ExistingTask,
@@ -159,15 +159,8 @@ export class MigrationSession {
 
   // ------------------------------------------------------------ commands
 
-  /**
-   * Reads the selected lists and builds the plan. Nothing is written.
-   * `preloaded` returns tasks already read (by Discovery) to avoid reading twice.
-   */
-  async load(
-    selection: readonly ListMapping[],
-    options: PlanOptions,
-    preloaded?: (listId: string) => readonly SourceTask[] | undefined,
-  ): Promise<void> {
+  /** Reads the selected lists in full and builds the plan. Nothing is written. */
+  async load(selection: readonly ListMapping[], options: PlanOptions): Promise<void> {
     await this.loop
     this.apply('load')
     this.clearRun()
@@ -175,9 +168,7 @@ export class MigrationSession {
     const lists = []
     for (const mapping of selection) {
       try {
-        const tasks =
-          preloaded?.(mapping.source.id) ?? (await this.deps.reader.readTasks(mapping.source.id))
-        lists.push({ mapping, tasks })
+        lists.push({ mapping, tasks: await this.deps.reader.readTasks(mapping.source.id) })
       } catch (error) {
         this.error = { reason: 'readFailed', listId: mapping.source.id, error: toItemError(error) }
         if (isProviderError(error) && error.kind === 'auth') this.reauth = error.provider

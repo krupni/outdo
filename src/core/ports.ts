@@ -13,9 +13,16 @@ import type {
   TargetTaskStatus,
 } from './domain'
 
+export interface TaskCount {
+  total: number
+  completed: number
+}
+
 /** Reads Microsoft To Do. Read-only by contract (spec: microsoft-todo-source). */
 export interface SourceReader {
   readLists(): Promise<SourceList[]>
+  /** Cheap count for the selection step: ids and statuses only, no task content. */
+  countTasks(listId: string): Promise<TaskCount>
   /** Every task of the list, all pages, including completed ones. */
   readTasks(listId: string): Promise<SourceTask[]>
 }

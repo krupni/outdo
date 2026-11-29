@@ -43,7 +43,7 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 ## 6. Wizard UI (`src/app`)
 
-- [ ] 6.1 Add session `discover()` (source lists with task counts, existing Google lists, per-list read errors with a skip option, reused by `load()`), a retry/wait observer from the HTTP clients surfaced in the snapshot, `composition.ts` wiring real adapters, and `wizard/useMigration.ts` (`useSyncExternalStore`); verify engine tests for discovery and a hook test with a fake session
+- [ ] 6.1 Add `Discovery` (source lists with cheap task counts via `SourceReader.countTasks`, two lists at a time, per-list read errors with retry; full task reads only for selected lists in `load()`), a retry/wait observer from the HTTP clients surfaced in the snapshot, `composition.ts` wiring real adapters, and `wizard/useStore.ts` (`useSyncExternalStore`); verify engine tests for discovery and a hook test with a fake session
 - [ ] 6.2 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with a fake `AuthProvider`
 - [ ] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
 - [ ] 6.4 Connect Google step; verify component tests with a fake `AuthProvider`

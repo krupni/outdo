@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ProviderError, type SourceList, type SourceTask } from '../domain'
-import { FakeSourceReader } from '../testing/fakes'
+import { deferred, FakeSourceReader } from '../testing/fakes'
 import { Discovery } from './discovery'
 
 const list = (id: string, name: string, kind: SourceList['kind'] = 'regular'): SourceList => ({
@@ -33,8 +33,9 @@ const tasks = {
 }
 
 describe('Discovery', () => {
-  it('reads every list and counts its tasks (spec: lists shown after sign-in)', async () => {
-    const discovery = new Discovery(new FakeSourceReader(lists, tasks))
+  it('lists every list with task counts, without reading task content (spec)', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    const discovery = new Discovery(reader)
     expect(discovery.getSnapshot().status).toBe('idle')
     await discovery.start()
     const snapshot = discovery.getSnapshot()
@@ -44,34 +45,56 @@ describe('Discovery', () => {
       ['Work', 'ready', 1, 0],
       ['Flagged', 'ready', 0, 0],
     ])
-    expect(discovery.tasks('L1')?.map((t) => t.id)).toEqual(['a', 'b'])
+    expect(reader.readCalls).toEqual([]) // full reads happen only for selected lists
   })
 
   it('shows lists before their counts arrive', async () => {
-    const reader = new FakeSourceReader(lists, tasks)
-    const discovery = new Discovery(reader)
+    const discovery = new Discovery(new FakeSourceReader(lists, tasks))
     const seen: string[] = []
     discovery.subscribe(() => {
       const { lists: current } = discovery.getSnapshot()
       if (current.length > 0) seen.push(current.map((l) => l.state[0]).join(''))
     })
     await discovery.start()
-    expect(seen[0]).toBe('lll') // names first, all still loading
+    expect(seen[0]).toBe('lll') // names first, all still counting
     expect(seen.at(-1)).toBe('rrr')
+  })
+
+  it('counts at most two lists at the same time', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    const original = reader.countTasks.bind(reader)
+    const gate = deferred()
+    let active = 0
+    let peak = 0
+    reader.countTasks = async (id) => {
+      active++
+      peak = Math.max(peak, active)
+      await gate.promise
+      active--
+      return original(id)
+    }
+    const discovery = new Discovery(reader)
+    const run = discovery.start()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(active).toBe(2)
+    gate.resolve()
+    await run
+    expect(peak).toBe(2)
+    expect(discovery.getSnapshot().status).toBe('ready')
   })
 
   it('is started once even if asked twice', async () => {
     const reader = new FakeSourceReader(lists, tasks)
     const discovery = new Discovery(reader)
     await Promise.all([discovery.start(), discovery.start()])
-    expect(reader.readCalls).toEqual(['L1', 'L2', 'L3'])
+    expect(reader.countCalls.sort()).toEqual(['L1', 'L2', 'L3'])
   })
 
-  it('marks a list that cannot be read and lets the user retry it (spec: persistent failure)', async () => {
+  it('marks a list that cannot be counted and lets the user retry it (spec: persistent failure)', async () => {
     const reader = new FakeSourceReader(lists, tasks)
-    const original = reader.readTasks.bind(reader)
+    const original = reader.countTasks.bind(reader)
     let failWork = true
-    reader.readTasks = async (id) => {
+    reader.countTasks = async (id) => {
       if (id === 'L2' && failWork) {
         throw new ProviderError('transient', 'down', { provider: 'microsoft', status: 503 })
       }
@@ -84,7 +107,6 @@ describe('Discovery', () => {
       state: 'failed',
       error: { kind: 'transient', provider: 'microsoft', status: 503 },
     })
-    expect(discovery.tasks('L2')).toBeUndefined()
 
     failWork = false
     await discovery.retry('L2')
@@ -93,7 +115,7 @@ describe('Discovery', () => {
 
   it('stops and asks for sign-in when the token is gone', async () => {
     const reader = new FakeSourceReader(lists, tasks)
-    reader.readTasks = async () => {
+    reader.countTasks = async () => {
       throw new ProviderError('auth', 'expired', {
         provider: 'microsoft',
         reason: 'signInRequired',
@@ -102,7 +124,6 @@ describe('Discovery', () => {
     const discovery = new Discovery(reader)
     await discovery.start()
     expect(discovery.getSnapshot()).toMatchObject({ status: 'failed', reauth: 'microsoft' })
-    expect(reader.readCalls).toHaveLength(0) // stopped at the first list
   })
 
   it('reports when the lists themselves cannot be read, and can start over', async () => {

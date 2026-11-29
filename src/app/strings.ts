@@ -53,6 +53,8 @@ export const strings = {
     summary: (lists: number, tasks: number) =>
       `${lists} ${lists === 1 ? 'list' : 'lists'}, ${tasks} ${tasks === 1 ? 'task' : 'tasks'} selected`,
     noneSelected: 'Select at least one list to continue.',
+    progress: (counted: number, total: number) => `Counting tasks: ${counted} of ${total} lists`,
+    waitingForCounts: 'Waiting for task counts of the selected lists…',
   },
   connectGoogle: {
     title: 'Connect Google Tasks',

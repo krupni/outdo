@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { ProviderError, type SourceList, type SourceTask } from '@/core/domain'
 import { Discovery } from '@/core/engine'
-import { FakeSourceReader } from '@/core/testing/fakes'
+import { deferred, FakeSourceReader } from '@/core/testing/fakes'
 import { strings } from '../../strings'
 import { ChooseLists, type ListSelection } from './ChooseLists'
 
@@ -112,9 +112,9 @@ describe('ChooseLists', () => {
 
   it('marks a list that cannot be read and retries it (spec: persistent failure)', async () => {
     const reader = new FakeSourceReader(lists, tasks)
-    const original = reader.readTasks.bind(reader)
+    const original = reader.countTasks.bind(reader)
     let fail = true
-    reader.readTasks = async (id) => {
+    reader.countTasks = async (id) => {
       if (id === 'L2' && fail)
         throw new ProviderError('transient', 'down', { provider: 'microsoft' })
       return original(id)
@@ -127,5 +127,26 @@ describe('ChooseLists', () => {
     await userEvent.click(row('Groceries').getByRole('button', { name: t.retry }))
     expect(await row('Groceries').findByText(t.tasks(1))).toBeInTheDocument()
     expect(row('Groceries').getByRole('checkbox')).toBeChecked()
+  })
+
+  it('lets the user choose while counting, and waits for the chosen lists before Continue', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    const original = reader.countTasks.bind(reader)
+    const slow = deferred()
+    reader.countTasks = async (id) => {
+      if (id === 'L2') await slow.promise
+      return original(id)
+    }
+    render(<Harness reader={reader} />)
+    await screen.findByText(t.progress(2, 3))
+    expect(row('Groceries').getByRole('checkbox')).toBeEnabled()
+    expect(row('Groceries').getByRole('checkbox')).toBeChecked()
+    expect(screen.getByText(t.waitingForCounts)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.wizard.continue })).toBeDisabled()
+
+    slow.resolve()
+    expect(await screen.findByText(t.summary(2, 4))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.wizard.continue })).toBeEnabled()
+    expect(screen.queryByText(t.progress(2, 3))).not.toBeInTheDocument()
   })
 })

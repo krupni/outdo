@@ -9,7 +9,7 @@ import {
   type SourceTask,
   type WeekIndex,
 } from '../../core/domain'
-import type { SourceReader } from '../../core/ports'
+import type { SourceReader, TaskCount } from '../../core/ports'
 import { path, type Query, type ReadOnlyHttp } from '../http/http-client'
 import {
   AttachmentName,
@@ -17,6 +17,7 @@ import {
   LinkedResource,
   page,
   type RecurrenceDto,
+  TaskStatusOnly,
   TodoTask,
   type TodoTaskDto,
   TodoTaskList,
@@ -161,6 +162,20 @@ export class GraphReader implements SourceReader {
   async readLists(): Promise<SourceList[]> {
     const lists = await this.collect(TodoTaskList, '/me/todo/lists', [{}], 'task lists')
     return lists.map(toSourceList)
+  }
+
+  /** One light request per 100 tasks: ids and statuses only. */
+  async countTasks(listId: string): Promise<TaskCount> {
+    const statuses = await this.collect(
+      TaskStatusOnly,
+      path`/me/todo/lists/${listId}/tasks`,
+      [{ $top: PAGE_SIZE, $select: 'id,status' }, { $select: 'id,status' }, {}],
+      'task count',
+    )
+    return {
+      total: statuses.length,
+      completed: statuses.filter((t) => t.status === 'completed').length,
+    }
   }
 
   async readTasks(listId: string): Promise<SourceTask[]> {

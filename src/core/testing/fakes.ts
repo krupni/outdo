@@ -10,6 +10,7 @@ import type {
   JournalStore,
   SourceReader,
   TargetWriter,
+  TaskCount,
   TaskPayload,
   TaskPosition,
 } from '../ports'
@@ -26,6 +27,14 @@ export class FakeSourceReader implements SourceReader {
 
   async readLists(): Promise<SourceList[]> {
     return structuredClone(this.lists)
+  }
+
+  readonly countCalls: string[] = []
+
+  async countTasks(listId: string): Promise<TaskCount> {
+    this.countCalls.push(listId)
+    const tasks = this.tasks[listId] ?? []
+    return { total: tasks.length, completed: tasks.filter((t) => t.status === 'completed').length }
   }
 
   async readTasks(listId: string): Promise<SourceTask[]> {

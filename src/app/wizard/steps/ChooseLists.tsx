@@ -1,4 +1,4 @@
-import { RotateCw } from 'lucide-react'
+import { LoaderCircle, RotateCw } from 'lucide-react'
 import { useEffect, useId } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -18,8 +18,9 @@ export interface ListSelection {
   includeCompleted: boolean
 }
 
+/** Lists can be chosen while their tasks are still being counted; failed ones cannot. */
 export function isSelected(entry: DiscoveredList, selection: ListSelection): boolean {
-  if (entry.state !== 'ready') return false
+  if (entry.state === 'failed') return false
   return selection.chosen.get(entry.list.id) ?? entry.list.kind !== 'flaggedEmails'
 }
 
@@ -47,20 +48,22 @@ export function ChooseLists(props: ChooseListsProps) {
     void discovery.start()
   }, [discovery])
 
-  const ready = snapshot.lists.filter((l) => l.state === 'ready')
-  const selected = ready.filter((l) => isSelected(l, selection))
+  const selectable = snapshot.lists.filter((l) => l.state !== 'failed')
+  const selected = selectable.filter((l) => isSelected(l, selection))
+  const stillCounting = selected.some((l) => l.state === 'loading')
   const taskCount = selected.reduce(
     (sum, l) => sum + selectedTaskCount(l, selection.includeCompleted),
     0,
   )
-  const allSelected = ready.length > 0 && selected.length === ready.length
+  const counted = snapshot.lists.filter((l) => l.state !== 'loading').length
+  const allSelected = selectable.length > 0 && selected.length === selectable.length
 
   const choose = (listId: string, value: boolean) =>
     onSelectionChange({ ...selection, chosen: new Map(selection.chosen).set(listId, value) })
   const chooseAll = (value: boolean) =>
     onSelectionChange({
       ...selection,
-      chosen: new Map(ready.map((l) => [l.list.id, value])),
+      chosen: new Map(selectable.map((l) => [l.list.id, value])),
     })
 
   return (
@@ -100,7 +103,7 @@ export function ChooseLists(props: ChooseListsProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={ready.length === 0}
+                disabled={selectable.length === 0}
                 onClick={() => chooseAll(!allSelected)}
               >
                 {allSelected ? t.selectNone : t.selectAll}
@@ -117,6 +120,15 @@ export function ChooseLists(props: ChooseListsProps) {
               </div>
             </div>
             <Separator />
+            {snapshot.status === 'loading' && (
+              <p
+                className="text-muted-foreground flex items-center gap-2 text-xs"
+                aria-live="polite"
+              >
+                <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+                {t.progress(counted, snapshot.lists.length)}
+              </p>
+            )}
             <ul className="flex flex-col gap-1">
               {snapshot.lists.map((entry) => (
                 <ListRow
@@ -131,7 +143,11 @@ export function ChooseLists(props: ChooseListsProps) {
             </ul>
             <Separator />
             <p className="text-muted-foreground text-sm" aria-live="polite">
-              {selected.length > 0 ? t.summary(selected.length, taskCount) : t.noneSelected}
+              {selected.length === 0
+                ? t.noneSelected
+                : stillCounting
+                  ? t.waitingForCounts
+                  : t.summary(selected.length, taskCount)}
             </p>
           </>
         )}
@@ -140,7 +156,7 @@ export function ChooseLists(props: ChooseListsProps) {
           <Button variant="ghost" onClick={props.onBack}>
             {strings.wizard.back}
           </Button>
-          <Button disabled={selected.length === 0} onClick={props.onContinue}>
+          <Button disabled={selected.length === 0 || stillCounting} onClick={props.onContinue}>
             {strings.wizard.continue}
           </Button>
         </div>
@@ -174,7 +190,7 @@ function ListRow(props: {
         id={id}
         className="mt-0.5"
         checked={props.selected}
-        disabled={entry.state !== 'ready'}
+        disabled={entry.state === 'failed'}
         onCheckedChange={(value) => props.onToggle(value === true)}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -188,9 +204,14 @@ function ListRow(props: {
         </label>
         <span
           className={
-            entry.state === 'failed' ? 'text-destructive text-xs' : 'text-muted-foreground text-xs'
+            entry.state === 'failed'
+              ? 'text-destructive text-xs'
+              : 'text-muted-foreground flex items-center gap-1.5 text-xs'
           }
         >
+          {entry.state === 'loading' && (
+            <LoaderCircle aria-hidden className="size-3 animate-spin" />
+          )}
           {detail}
         </span>
         {list.kind === 'flaggedEmails' && (

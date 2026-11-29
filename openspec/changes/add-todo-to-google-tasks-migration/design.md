@@ -28,6 +28,7 @@ in proposal.md; behavior is in the four spec deltas.
 |---|---|---|---|
 | Microsoft identity | Sign-in (popup, auth code + PKCE) | `https://login.microsoftonline.com/common/oauth2/v2.0/{authorize,token}` | `openid`, `profile`, `offline_access` (implicit in MSAL) |
 | Microsoft Graph | List task lists | `GET https://graph.microsoft.com/v1.0/me/todo/lists` | `Tasks.Read` |
+| Microsoft Graph | Count tasks for the selection step (ids and statuses only) | `GET /v1.0/me/todo/lists/{listId}/tasks?$top=100&$select=id,status` | `Tasks.Read` |
 | Microsoft Graph | List tasks (paged via `@odata.nextLink`) | `GET /v1.0/me/todo/lists/{listId}/tasks?$top=100&$expand=checklistItems,linkedResources` | `Tasks.Read` |
 | Microsoft Graph | Checklist fallback | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/checklistItems` | `Tasks.Read` |
 | Microsoft Graph | Linked resources fallback | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/linkedResources` | `Tasks.Read` |
