@@ -166,8 +166,12 @@ this is documented as a known limitation.
 One shared HTTP helper per provider: sequential requests, ~5 writes/s to
 Google, exponential backoff with jitter, `Retry-After` honored. Reads retry
 429/5xx/network errors. Writes retry only failures that certainly were not
-applied (429, 403 `rateLimitExceeded`); a write failure that may have been
-applied is thrown at once as `transient` (ADR 0011). In the engine, a final
+applied (429, 403 `rateLimitExceeded` / `RESOURCE_EXHAUSTED`); a write
+failure that may have been applied — including a 2xx whose body cannot be
+read — is thrown at once as `transient` (ADR 0011). Rate limits have their
+own waiting budget (90 s per request) because Google's per-minute limits
+reset within a minute; a daily quota or a Retry-After over 60 s is thrown at
+once. Errors keep only the cause's error name, never its message. In the engine, a final
 `throttled` pauses the run as `rateLimited`; repeated ambiguous failures
 pause it as `offline`; `permanent` marks the item failed and continues.
 

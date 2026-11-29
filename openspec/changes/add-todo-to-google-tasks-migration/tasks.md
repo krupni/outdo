@@ -23,8 +23,8 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 ## 3. Shared adapters (`src/providers/http`, `src/providers/storage`)
 
-- [ ] 3.1 Add `msw` (dev); implement `http-client.ts` with a `TokenSource` (token injection; tokens never in errors), backoff with jitter and `Retry-After`; reads retry 429/5xx/network, writes retry only 429/403 `rateLimitExceeded` and throw ambiguous failures at once as `transient` (ADR 0011); map errors to `ProviderError` kinds with messages free of bodies, URLs and tokens; verify MSW tests for 401, 403 rate limit, 429 with `Retry-After`, 5xx on read vs write, and network errors
-- [ ] 3.2 Implement `local-storage-journal.ts` (`JournalStore`, clear all); verify tests that only key→ID pairs are stored
+- [x] 3.1 Add `msw` (dev); implement `http-client.ts` with a `TokenSource` (token injection; tokens never in errors), backoff with jitter and `Retry-After`; reads retry 429/5xx/network, writes retry only 429/403 `rateLimitExceeded` and throw ambiguous failures at once as `transient` (ADR 0011); map errors to `ProviderError` kinds with messages free of bodies, URLs and tokens; verify MSW tests for 401, 403 rate limit, 429 with `Retry-After`, 5xx on read vs write, and network errors
+- [x] 3.2 Implement `local-storage-journal.ts` (`JournalStore`, clear all); verify tests that only key→ID pairs are stored
 
 ## 4. Microsoft adapter (read-only, `src/providers/microsoft`)
 
