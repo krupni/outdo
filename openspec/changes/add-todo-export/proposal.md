@@ -11,12 +11,15 @@ Google account, no OAuth verification and no server.
 ## What Changes
 
 - After choosing lists, the user can **download** them instead of (or before)
-  migrating, in one of four formats:
+  migrating, in one of five formats:
   - **JSON** — a complete, versioned backup of everything Relist reads;
   - **CSV** — one row per task for Excel, Numbers and Google Sheets;
   - **Markdown** — readable notes: lists as headings, tasks as checkboxes;
   - **iCalendar (.ics, VTODO)** — standard task format for Thunderbird,
-    Nextcloud Tasks, Evolution and other apps.
+    Nextcloud Tasks, Evolution and other apps;
+  - **Todoist CSV** — Todoist's own import template, one file per list
+    (Todoist imports one project per file, up to 300 tasks), packed into a
+    zip when there is more than one file.
 - The selected lists are read in full with visible progress; the
   "include completed tasks" choice applies.
 - The file is built in the browser and saved through the browser's download;
@@ -27,9 +30,11 @@ Out of scope:
 - Importing any of these files back into Relist or into Microsoft To Do.
 - Exporting from Google Tasks.
 - Attachment content (names only, as in the migration).
-- Format-specific importers for particular apps (e.g. Todoist's CSV
-  layout); the files follow general standards.
-- Zip archives or several formats in one download.
+- Direct migration to Todoist through its API: Todoist's OAuth needs a
+  client secret, which a backend-free app cannot keep.
+- Other app-specific layouts (e.g. TickTick); the general formats cover
+  them where those apps import standard files.
+- Several formats in one download.
 
 Privacy impact:
 
@@ -60,5 +65,6 @@ only adds a download path next to "Continue".)
   reading) and 6.3 (list selection), both done.
 - New code: `src/core/domain/export/` (pure serializers), an export runner
   in `src/core/engine/`, an export step in `src/app/wizard/steps/`.
-- New dependencies (ADR 0012): `papaparse` (CSV writing, RFC 4180) and
-  `ical-generator` (RFC 5545 iCalendar); dev: `@types/papaparse`.
+- New dependencies (ADR 0012): `papaparse` (CSV writing, RFC 4180),
+  `ical.js` (RFC 5545 iCalendar with VTODO) and `fflate` (zip for the
+  Todoist files); dev: `@types/papaparse`.

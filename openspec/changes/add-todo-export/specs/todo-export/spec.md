@@ -16,13 +16,17 @@ without connecting a Google account.
 - **THEN** a "Download" action is available next to "Continue"
 
 ### Requirement: Format choice
-The user SHALL choose one format per download: JSON, CSV, Markdown or
-iCalendar. The file name SHALL contain the export date and the format's
-extension.
+The user SHALL choose one format per download: JSON, CSV, Markdown,
+iCalendar or Todoist CSV. The file name SHALL contain the export date and the
+format's extension.
 
 #### Scenario: File name
 - **WHEN** the user downloads CSV on 2026-03-10
 - **THEN** the file is named `relist-microsoft-todo-2026-03-10.csv`
+
+#### Scenario: Several Todoist files
+- **WHEN** the user downloads Todoist CSV for three lists on 2026-03-10
+- **THEN** one file `relist-todoist-2026-03-10.zip` is downloaded, containing one CSV per list
 
 ### Requirement: Complete read with progress
 The export SHALL read every task of each selected list, apply the
@@ -92,3 +96,33 @@ related to their task.
 #### Scenario: Importable file
 - **WHEN** the generated file is parsed by a standard iCalendar parser
 - **THEN** it parses without errors and yields one VTODO per task and checklist item
+
+### Requirement: Todoist CSV follows Todoist's import template
+Each selected list SHALL become a CSV in Todoist's import template (header
+TYPE, CONTENT, DESCRIPTION, PRIORITY, INDENT, AUTHOR, RESPONSIBLE, DATE,
+DATE_LANG, TIMEZONE, DURATION, DURATION_UNIT, meta, DEADLINE, DEADLINE_LANG,
+IS_COLLAPSED), UTF-8 without a byte-order mark. Tasks are `task` rows with
+INDENT 1, open checklist items INDENT 2 rows under their task, notes and
+details in DESCRIPTION, and every row has an explicit PRIORITY.
+
+#### Scenario: Priority mapping
+- **WHEN** a task has high importance and another normal importance
+- **THEN** the first row has PRIORITY 1 and the second PRIORITY 4, never empty (Todoist reads empty as p1)
+
+#### Scenario: Checklist as subtasks
+- **WHEN** a task has open item "bread" and checked item "milk"
+- **THEN** "bread" is an INDENT 2 task row below it and "milk" is listed as done in the task's DESCRIPTION
+
+### Requirement: Todoist CSV respects Todoist's limits
+A list with more than 300 task rows SHALL be split into numbered files,
+never separating a task from its subtasks. Completed tasks SHALL be left out,
+because Todoist cannot import them as completed, and the step SHALL say so.
+
+#### Scenario: Large list
+- **WHEN** a list has 450 tasks without checklists
+- **THEN** it becomes two files, "<list> (part 1 of 2).csv" with 300 tasks and "<list> (part 2 of 2).csv" with 150
+
+#### Scenario: Due date and recurrence
+- **WHEN** a task is due on 2026-03-10 and repeats weekly on Monday
+- **THEN** its DATE is `every monday starting 2026-03-10` and DATE_LANG is `en`
+

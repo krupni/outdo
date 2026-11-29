@@ -16,7 +16,7 @@ request.
 
 **Goals:**
 
-- Four serializers as pure functions over domain models, fully unit-tested.
+- Five serializers as pure functions over domain models, fully unit-tested.
 - Standard, interoperable output: RFC 4180 CSV, RFC 5545 iCalendar,
   CommonMark-safe Markdown, versioned JSON.
 - No impact on first-load size: format libraries are loaded only when that
@@ -32,8 +32,8 @@ request.
 ### Code placement
 
 - `src/core/domain/export/` — pure serializers, one module per format:
-  `toJson`, `toCsv`, `toMarkdown`, `toICalendar`, plus `fileName(format,
-  date)`. Input: `ExportList[]` (`{ list: SourceList; tasks: SourceTask[] }`)
+  `toJson`, `toCsv`, `toMarkdown`, `toICalendar`, `toTodoistCsv`, plus
+  `fileName(format, date)`. Input: `ExportList[]` (`{ list: SourceList; tasks: SourceTask[] }`)
   and `ExportOptions` (`timeZone`, `exportedAt`). Output: `{ content: string;
   mimeType: string; extension: string }`.
 - `src/core/engine/export.ts` — `runExport(reader, lists, options,
@@ -112,11 +112,47 @@ Mapping per task (`VTODO`):
 `UID` = SHA-256 (`@noble/hashes`) of the list and task ids, as
 `<hex>@relist` — stable across exports, reveals no account data.
 
+### Todoist CSV — `papaparse` + `fflate`
+
+Follows Todoist's import template (help article "Format a CSV file to import
+into Todoist"): header `TYPE, CONTENT, DESCRIPTION, PRIORITY, INDENT, AUTHOR,
+RESPONSIBLE, DATE, DATE_LANG, TIMEZONE, DURATION, DURATION_UNIT, meta,
+DEADLINE, DEADLINE_LANG, IS_COLLAPSED`, UTF-8 **without** BOM (a BOM would
+corrupt the `TYPE` header).
+
+| Source | Todoist row |
+|---|---|
+| task | `TYPE=task`, `INDENT=1`, `CONTENT`=title |
+| notes and details | `DESCRIPTION` = the same text as Google notes (`mapTask(...).target.notes`), so both targets read alike; checked checklist items listed there as done |
+| importance | `PRIORITY`: high 1, normal/low 4 — always written, because an empty cell means p1 (highest) |
+| due date | `DATE` as `YYYY-MM-DD` (time appended when real), `DATE_LANG=en` |
+| recurrence | `DATE` as Todoist's English natural language, e.g. `every monday starting 2026-03-10`, `every 2 weeks on mon, thu`, `every month on the 15th`, `every last friday`, `every year on march 10`; patterns it cannot express stay in DESCRIPTION only |
+| open checklist item | `TYPE=task`, `INDENT=2` row right after its task, same `PRIORITY` |
+| categories, reminder, start date, links, attachments | DESCRIPTION metadata block (as in the Google mapping) |
+| completed task | left out (Todoist cannot import completed tasks); the step says so |
+
+No formula-injection prefix here: Todoist is not a spreadsheet, and a
+leading `'` would show up in task names. `AUTHOR`, `RESPONSIBLE`,
+`TIMEZONE` stay empty (Todoist fills them in); `TIMEZONE` empty lets Todoist
+use the account's zone.
+
+Splitting: rows are grouped as "task + its subtasks"; groups are packed into
+parts of at most 300 task rows (Todoist's per-project limit). A list that
+fits is `<list>.csv`, otherwise `<list> (part N of M).csv`. File names are
+sanitized (no `/ \ : * ? " < > |`, trimmed, max 100 characters, duplicates
+numbered).
+
+Packaging: one file is downloaded as-is; several are zipped with **fflate**
+(≈156M downloads/week, no dependencies, MIT) as
+`relist-todoist-YYYY-MM-DD.zip`. `jszip` was the alternative: older API,
+four dependencies, dual MIT/GPL licence.
+
 ### Bundle size
 
-`papaparse` (~20 KB) and `ical.js` (~76 KB min) are imported dynamically
-inside the CSV and iCalendar serializers' loaders, so they are fetched (from
-our own origin) only when a user exports in that format. CSP is unaffected.
+`papaparse` (~20 KB), `ical.js` (~76 KB min) and `fflate` (~10 KB for zip)
+are imported dynamically inside the serializers' loaders, so they are fetched
+(from our own origin) only when a user exports in that format. CSP is
+unaffected.
 
 ## Risks / Trade-offs
 
@@ -129,6 +165,12 @@ our own origin) only when a user exports in that format. CSP is unaffected.
   paced, retried requests as the migration.
 - [`ical.js` release cadence] → Pinned in the lockfile; easy to swap for own
   RFC 5545 code if it stalls, since the serializer interface hides it.
+- [Todoist parses DATE as natural language and may read a phrase
+  differently than intended] → Only a small set of tested phrasings is
+  generated; anything else stays in DESCRIPTION. Verified in the manual
+  import (task 4.2).
+- [Todoist changes its template] → The header is one constant; the help
+  article is linked from the code.
 
 ## Migration Plan
 
