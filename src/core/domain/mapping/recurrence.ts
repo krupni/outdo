@@ -51,6 +51,8 @@ const monthName = (month: number) => MONTHS[month - 1] ?? `month ${month}`
 
 function describePattern(pattern: RecurrencePattern): string {
   switch (pattern.type) {
+    case 'unknown':
+      return 'on a custom schedule'
     case 'daily':
       return every(pattern.interval, 'day', 'daily')
     case 'weekly':

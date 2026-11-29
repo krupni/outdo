@@ -64,6 +64,9 @@ export interface HttpClientOptions {
 
 export type Query = Record<string, string | number | boolean | undefined>
 
+/** What a read-only adapter may use: no write methods at all. */
+export type ReadOnlyHttp = Pick<HttpClient, 'get' | 'getUrl'>
+
 const DEFAULT_RETRY: RetryPolicy = {
   maxAttempts: 6,
   baseDelayMs: 500,

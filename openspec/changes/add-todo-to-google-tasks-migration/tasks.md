@@ -30,8 +30,8 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 - [x] 4.1 Add `@azure/msal-browser` (MSAL 5, no msal-react); implement `auth.ts` (authority `common`, sessionStorage, popup through the `redirect.html` bridge, `Tasks.Read`) as an `AuthProvider` plus a `TokenSource` for the HTTP client, `VITE_MS_CLIENT_ID` in `.env.example`; verify unit tests and a live sign-in against a test Azure app registration
 - [x] 4.2 Add Microsoft origins to `csp.config.ts`; verify the built policy contains exactly the documented origins and `pnpm smoke` passes
-- [ ] 4.3 Write Valibot schemas in `dto.ts` for lists, tasks (including `startDateTime`, checklist items and linked resources) and attachments; verify tests that a malformed response fails with a field-level error
-- [ ] 4.4 Implement `reader.ts` (`SourceReader`: paging, expanded checklist, per-task fallback, attachment names, GET-only); verify MSW tests with recorded anonymized fixtures, including a list > 100 tasks
+- [x] 4.3 Write Valibot schemas in `dto.ts` for lists, tasks (including `startDateTime`, checklist items and linked resources) and attachments; verify tests that a malformed response fails with a field-level error
+- [x] 4.4 Implement `reader.ts` (`SourceReader`: paging, expanded checklist, per-task fallback, attachment names, GET-only); verify MSW tests with fixtures built from the Graph reference shapes (no real data; real responses get checked in the manual run, 7.3), including a list > 100 tasks
 - [x] 4.5 Map auth errors (cancelled, consent declined, admin consent required) to user-facing messages; verify unit tests
 
 ## 5. Google adapter (`src/providers/google`)

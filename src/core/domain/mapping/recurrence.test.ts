@@ -6,6 +6,7 @@ const forever = (pattern: RecurrencePattern): Recurrence => ({ pattern, range: {
 
 describe('recurrenceToText', () => {
   it.each<[string, RecurrencePattern, string]>([
+    ['an unknown pattern', { type: 'unknown', interval: 1 }, 'on a custom schedule'],
     ['daily', { type: 'daily', interval: 1 }, 'daily'],
     ['every 3 days', { type: 'daily', interval: 3 }, 'every 3 days'],
     [

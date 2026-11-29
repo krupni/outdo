@@ -30,6 +30,7 @@ in proposal.md; behavior is in the four spec deltas.
 | Microsoft Graph | List task lists | `GET https://graph.microsoft.com/v1.0/me/todo/lists` | `Tasks.Read` |
 | Microsoft Graph | List tasks (paged via `@odata.nextLink`) | `GET /v1.0/me/todo/lists/{listId}/tasks?$top=100&$expand=checklistItems,linkedResources` | `Tasks.Read` |
 | Microsoft Graph | Checklist fallback | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/checklistItems` | `Tasks.Read` |
+| Microsoft Graph | Linked resources fallback | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/linkedResources` | `Tasks.Read` |
 | Microsoft Graph | Attachment names | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/attachments?$select=name` (only when `hasAttachments`) | `Tasks.Read` |
 | Google identity | Token client script | `https://accounts.google.com/gsi/client` | — |
 | Google identity | Token popup and revoke | `https://accounts.google.com/o/oauth2/*` | `https://www.googleapis.com/auth/tasks` |
