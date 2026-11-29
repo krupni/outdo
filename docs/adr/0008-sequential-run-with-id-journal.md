@@ -1,6 +1,6 @@
 # 0008. Sequential run with an ID-only journal
 
-- Status: Accepted
+- Status: Accepted; journal values amended by [0011](0011-no-blind-retries-for-writes.md)
 - Date: 2026-11-29
 
 ## Context

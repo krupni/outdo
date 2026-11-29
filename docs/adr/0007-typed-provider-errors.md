@@ -1,6 +1,6 @@
 # 0007. Typed provider errors, centralized retries
 
-- Status: Accepted
+- Status: Accepted; retry rules for writes amended by [0011](0011-no-blind-retries-for-writes.md)
 - Date: 2026-11-29
 
 ## Context

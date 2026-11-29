@@ -51,6 +51,7 @@ src/
     domain/        models.ts, errors.ts, mapping/ (html, dates, recurrence, task, list)
     engine/        plan.ts, state-machine.ts, session.ts, journal.ts
     ports.ts       SourceReader, TargetWriter, JournalStore, AuthProvider, Clock
+    testing/       in-memory fakes of every port — for tests only
   providers/
     http/          http-client.ts — fetch wrapper: token, retries, Retry-After
     microsoft/     auth.ts (MSAL), dto.ts (Valibot schemas), reader.ts
@@ -101,15 +102,17 @@ States are a TypeScript discriminated union; transitions are a pure function
 
 Adapters convert transport failures into `ProviderError` with a `kind`:
 
-| kind        | Meaning                                 | Engine reaction                                |
-| ----------- | --------------------------------------- | ---------------------------------------------- |
-| `auth`      | token missing/expired/revoked           | pause in `needsReauth`, resume after reconnect |
-| `throttled` | 429 / rate-limit, optional `retryAfter` | wait, retry (same operation)                   |
-| `transient` | network error, 5xx                      | backoff with jitter, retry up to the limit     |
-| `permanent` | 4xx validation, not found               | mark item failed, continue                     |
+| kind        | Meaning                                                      | Engine reaction                                                                                                        |
+| ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `auth`      | token missing/expired/revoked                                | pause in `needsReauth`, resume after reconnect                                                                         |
+| `throttled` | 429 / rate limit; the HTTP client already waited and retried | pause the run (`rateLimited`)                                                                                          |
+| `transient` | network error, timeout, 5xx                                  | reads: retried by the HTTP client; writes: look the item up, then retry a few times, else pause (`offline`) — ADR 0011 |
+| `permanent` | 4xx validation, not found                                    | mark item failed, continue                                                                                             |
 
-Retry policy lives in the HTTP client; the engine only decides what a
-final failure means for the run.
+Retry policy lives in the HTTP client, except that writes which may have
+been applied are never retried blindly (ADR 0011): the engine looks the
+item up first. The journal marks each key `pending` before a create, so a
+reload during a write is resolved the same way.
 
 ## Testing
 
