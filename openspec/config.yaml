@@ -32,8 +32,10 @@ context: |
   inward dependency rule; a design that changes an architectural decision
   must add a superseding ADR.
 
-  Supply chain: keep runtime dependencies few and justify each new one in
-  design.md; never weaken the pnpm release-age or install-script settings.
+  Dependencies (ADR 0012): general problems (parsing, dates, time zones,
+  crypto, protocols) use well-maintained, widely used packages; only project
+  logic is hand-written. Justify each new dependency in design.md; never
+  weaken the pnpm release-age, trust or install-script settings.
 
   Write all OpenSpec artifacts in English (the project is international and
   open source).

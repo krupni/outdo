@@ -61,6 +61,10 @@ run pre-push` runs every check locally.
 - Never log, persist or send task content anywhere except Google Tasks or a
   file the user explicitly downloads.
 - Every mapping or migration function gets unit tests.
+- Dependencies (ADR 0012): for general problems (parsing, dates, time
+  zones, crypto, protocols) use a well-maintained, widely used package
+  instead of writing your own; write only project logic yourself. Name and
+  justify every new dependency in the OpenSpec change's design.md.
 
 ## Do not commit
 
