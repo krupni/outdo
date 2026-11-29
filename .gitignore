@@ -26,3 +26,6 @@ test-results/
 !.vscode/extensions.json
 *.log
 .claude/launch.json
+
+# Local test-runner output (e.g. from CLI wrappers)
+.vitest/

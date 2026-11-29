@@ -80,8 +80,9 @@ JournalStore (providers/storage)   ───────────────
 
 - **Domain** `src/core/domain/`
   - `models.ts`: provider-neutral `SourceList`, `SourceTask`,
-    `ChecklistItem`, `TargetList`, `TargetTask`, `LossNote`,
-    `MappingOptions`.
+    `ChecklistItem`, `ZonedDateTime`, `Recurrence`, `TargetTask`,
+    `TargetSubtask`, `ListTarget`, `TargetListRef`, `LossNote`,
+    `MappedTask`, `MappingOptions`.
   - `errors.ts`: `ProviderError` with `kind`
     (`auth | throttled | transient | permanent`) — ADR 0007.
   - `mapping/`: pure `mapTask(source, options) → { target, losses }`, plus
@@ -127,6 +128,23 @@ drop). On retry the engine first lists the target list's tasks updated since
 the run started and matches by title + notes fingerprint computed in memory,
 to avoid a duplicate.
 
+### Due dates
+
+Microsoft To Do has dates without times, but Graph usually returns them as
+the user's local midnight converted to UTC (a task due 10 March in Moscow
+arrives as `2026-03-09T21:00:00` UTC). Rule in `toGoogleDueDate`, which
+keeps the spec's "calendar date in the task's original time zone":
+
+- a value that is midnight in its own zone is the intended calendar date,
+  whatever zone the browser is in;
+- a non-midnight value in UTC is converted to `MappingOptions.timeZone`
+  (the user's zone, by default the browser's) to recover the user's date;
+- a non-midnight value in any other zone keeps its own date and time.
+
+Times written to notes carry their zone, e.g. `Due time: 15:30
+(Europe/Berlin)`. Windows zone names are mapped to IANA with a table
+generated from Unicode CLDR `windowsZones.xml` (`mapping/windows-zones.ts`).
+
 ### Ordering
 
 Google inserts new tasks at the top. Each create passes `previous` = the ID of
@@ -143,8 +161,11 @@ and continue.
 
 ### Notes metadata block
 
-Appended after the body, separated by a line `— Migrated from Microsoft To Do —`,
-one `Key: value` line per field. Plain text only, so it reads well in every
+Notes are composed as: full title (only if truncated) · body · checklist
+(when subtasks are off) · metadata block. Appended after the body, separated by a line `— Migrated from Microsoft To Do —`,
+one `Key: value` line per field. With "keep extra details" off there is no
+block; status and due time, which their own requirements always keep, are
+added as plain lines. Plain text only, so it reads well in every
 Google Tasks client. Limits applied after composing: title 1024, notes 8192
 characters.
 
