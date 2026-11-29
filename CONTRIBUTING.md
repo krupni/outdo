@@ -18,6 +18,38 @@ pnpm dev
 
 All commands are listed in the [README](README.md#development).
 
+## Local checks (git hooks)
+
+`pnpm install` installs git hooks with [lefthook](https://lefthook.dev/):
+
+| Hook         | What runs                                                                                             | Time  |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ----- |
+| `pre-commit` | Biome fixes and formats the staged files                                                              | < 1 s |
+| `commit-msg` | [commitlint](https://commitlint.js.org/): Conventional Commits (`feat:`, `fix:`, `docs:`, `spec:`, …) | < 1 s |
+| `pre-push`   | lint, typecheck, tests with coverage thresholds, OpenSpec validation, build, CSP smoke test           | ~10 s |
+
+The smoke test needs Chrome; without it the hook prints a warning and
+continues. Skip hooks only in an emergency: `LEFTHOOK=0 git push`.
+
+Coverage thresholds (`pnpm test:coverage`): 90 % for `src/core`, 85 % for
+`src/providers`, 70 % elsewhere.
+
+## Working with AI agents
+
+The repo ships a shared Claude Code setup in `.claude/` (other agents read
+`AGENTS.md` and `.agents/skills/`):
+
+- `settings.json` — safe commands are pre-approved, `git push` and adding
+  dependencies ask first, reading `.env*` is denied. Put personal overrides
+  in `.claude/settings.local.json` (git-ignored).
+- A hook formats every file the agent edits with Biome.
+- Subagents `architecture-reviewer` and `privacy-reviewer` review a diff
+  against `docs/architecture.md` and the privacy guarantees. Ask for them
+  before committing changes to `src/`, `csp.config.ts` or dependencies.
+- Skills: OpenSpec workflows (propose, apply, verify, archive, …) and the
+  official shadcn/ui skill (`skills-lock.json` pins its version; update with
+  `pnpm dlx skills update`).
+
 ## How a change flows
 
 1. **Open an issue** describing the problem or idea (optional for small fixes).
@@ -54,7 +86,9 @@ stands behind them** — they are reviewed like code.
 
 - Read `openspec/config.yaml`: no backend, no telemetry, CSP allowlist,
   read-only Microsoft access.
-- `src/core/` and `src/providers/` stay framework-agnostic (no React).
-- Run before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm openspec validate --all --strict`.
+- Follow [docs/architecture.md](docs/architecture.md): ports and adapters,
+  imports point inwards only (Biome enforces it). A change to an
+  architectural decision needs a new [ADR](docs/adr/).
+- The `pre-push` hook runs every check; run `pnpm exec lefthook run pre-push` to try it without pushing.
 - Commit messages in English; [Conventional Commits](https://www.conventionalcommits.org/) style preferred
   (`feat:`, `fix:`, `docs:`, `spec:` for OpenSpec-only changes).

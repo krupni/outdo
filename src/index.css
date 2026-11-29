@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Tailwind scans the repo for class names; skip tooling and docs folders. */
+@source not "../.claude";
+@source not "../.agents";
+@source not "../openspec";
+@source not "../docs";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

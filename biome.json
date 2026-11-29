@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!openspec", "!.agents", "!.claude", "!pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!openspec",
+      "!.agents",
+      "!.claude/skills",
+      "!.claude/agents",
+      "!pnpm-lock.yaml"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -56,7 +63,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/core/**", "src/providers/**"],
+      "includes": ["src/core/**"],
       "linter": {
         "rules": {
           "style": {
@@ -64,17 +71,128 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "react": "src/core and src/providers must stay framework-agnostic (see openspec/config.yaml).",
-                  "react-dom": "src/core and src/providers must stay framework-agnostic (see openspec/config.yaml)."
+                  "react": "See docs/architecture.md: this layer must not depend on React.",
+                  "react-dom": "See docs/architecture.md: this layer must not depend on React."
                 },
                 "patterns": [
                   {
-                    "group": ["react/*", "react-dom/*", "@/app/*", "@/components/*"],
-                    "message": "src/core and src/providers must not depend on React or UI code."
+                    "group": [
+                      "react/*",
+                      "react-dom/*",
+                      "@/app/**",
+                      "@/components/**",
+                      "**/app/**",
+                      "**/components/**",
+                      "@/providers/**",
+                      "**/providers/**"
+                    ],
+                    "message": "src/core must not import UI or adapters (docs/architecture.md, ADR 0003)."
                   }
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/core/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "See docs/architecture.md: this layer must not depend on React.",
+                  "react-dom": "See docs/architecture.md: this layer must not depend on React.",
+                  "valibot": "The domain is pure: validate API data in the adapter (ADR 0004)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/*",
+                      "react-dom/*",
+                      "@/app/**",
+                      "@/components/**",
+                      "**/app/**",
+                      "**/components/**",
+                      "@/providers/**",
+                      "**/providers/**",
+                      "@/core/engine/**",
+                      "**/engine/**",
+                      "@/core/ports",
+                      "**/ports"
+                    ],
+                    "message": "The domain is pure: no engine, ports, adapters or UI (docs/architecture.md)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/providers/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": "See docs/architecture.md: this layer must not depend on React.",
+                  "react-dom": "See docs/architecture.md: this layer must not depend on React."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/*",
+                      "react-dom/*",
+                      "@/app/**",
+                      "@/components/**",
+                      "**/app/**",
+                      "**/components/**",
+                      "@/core/engine/**",
+                      "**/engine/**"
+                    ],
+                    "message": "Adapters depend on the domain and ports only, never on UI or engine internals (ADR 0003)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/**", "src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": ["@/providers/**", "**/providers/**"],
+                    "message": "UI must not import adapters; wire them in src/app/composition.ts (ADR 0003)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/composition.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
           }
         }
       }

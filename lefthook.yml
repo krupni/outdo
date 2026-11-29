@@ -1,0 +1,39 @@
+# Local git hooks, installed by `pnpm install` (the "prepare" script).
+# Docs: https://lefthook.dev/configuration/
+# Skip once in an emergency: LEFTHOOK=0 git commit ...
+
+# Fast: only the files you are committing.
+pre-commit:
+  jobs:
+    - name: biome
+      glob: "*.{ts,tsx,js,mjs,cjs,jsx,json,jsonc,css,md,yml,yaml,html}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+# Conventional Commits: feat:, fix:, docs:, spec:, ...
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+# Everything CI would run, before anything leaves your machine.
+pre-push:
+  parallel: false
+  jobs:
+    - name: lint
+      run: pnpm lint
+    - name: typecheck
+      run: pnpm typecheck
+    - name: tests with coverage
+      run: pnpm test:coverage
+    - name: openspec
+      run: pnpm openspec validate --all --strict
+      env:
+        OPENSPEC_TELEMETRY: "0"
+    - name: build
+      run: pnpm build
+    - name: smoke
+      run: pnpm smoke
+      env:
+        # Skip (with a warning) when Chrome is not installed locally.
+        SMOKE_OPTIONAL: "1"

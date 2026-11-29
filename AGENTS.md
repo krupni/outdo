@@ -26,7 +26,32 @@ Rules:
 - When implementing, work through `tasks.md` in order and tick each box only
   after its stated verification passes.
 - Run `pnpm openspec validate --all --strict` before finishing.
+- Before archiving a change, use the `openspec-verify-change` skill.
 - Write OpenSpec artifacts, code comments and commit messages in English.
+
+## Architecture
+
+Read [docs/architecture.md](docs/architecture.md) before writing code. Ports
+and adapters, dependencies point inwards only:
+
+- `src/core/domain` — pure models and mapping; imports nothing else.
+- `src/core/engine` + `src/core/ports.ts` — plan/run state machine; depends
+  on the domain and talks to the outside only through ports.
+- `src/providers/*` — adapters (Graph, Google Tasks, storage, auth). Parse
+  API responses with Valibot in `dto.ts`, return domain models, throw
+  `ProviderError` with a `kind`.
+- `src/app` — React UI. Only `src/app/composition.ts` may import adapters.
+
+Biome enforces these imports. Significant new decisions get an ADR in
+[docs/adr/](docs/adr/) — never edit an accepted ADR, supersede it.
+
+## Reviews
+
+Before committing changes to `src/`, `csp.config.ts`, `index.html` or
+dependencies, run the read-only subagents `architecture-reviewer` and
+`privacy-reviewer` on the diff and fix `blocking` findings. Commits must
+follow Conventional Commits (`commitlint` enforces it); `pnpm exec lefthook
+run pre-push` runs every check locally.
 
 ## Code rules
 

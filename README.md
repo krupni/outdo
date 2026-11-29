@@ -60,6 +60,7 @@ pnpm preview      # serve dist/ locally
 pnpm lint         # Biome: lint + format check (pnpm format to auto-fix)
 pnpm typecheck    # TypeScript 7
 pnpm test         # Vitest unit and component tests
+pnpm test:coverage # tests + coverage thresholds (report in coverage/)
 pnpm smoke        # opens dist/ in your installed Chrome, fails on any
                   # third-party request or CSP violation (run after build)
 pnpm openspec validate --all --strict
@@ -79,7 +80,9 @@ pnpm openspec validate --all --strict
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The project uses
-[OpenSpec](https://openspec.dev/) for spec-driven development.
+[OpenSpec](https://openspec.dev/) for spec-driven development. How the code
+is organized: [docs/architecture.md](docs/architecture.md) and the
+[decision records](docs/adr/).
 
 ## License
 

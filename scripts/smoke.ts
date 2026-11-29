@@ -9,21 +9,30 @@
  *   - does not show the privacy statement.
  * It also opens the theme menu, because Radix UI injects styles at that point.
  *
- * Usage: pnpm build && pnpm smoke   (CHROME_PATH overrides the browser binary)
+ * Usage: pnpm build && pnpm smoke
+ *   CHROME_PATH=...    use a specific Chrome/Chromium binary
+ *   SMOKE_OPTIONAL=1   warn and pass if no Chrome is installed (git hooks)
  */
-import { chromium } from 'playwright-core'
+import { type Browser, chromium } from 'playwright-core'
 import { preview } from 'vite'
 
 const problems: string[] = []
+
+let browser: Browser
+try {
+  browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+  )
+} catch (error) {
+  if (!process.env.SMOKE_OPTIONAL) throw error
+  console.warn('Smoke test skipped: Chrome not found (set CHROME_PATH to run it).')
+  process.exit(0)
+}
 
 const server = await preview({ preview: { port: 0, strictPort: false, open: false } })
 const baseUrl = server.resolvedUrls?.local[0]
 if (!baseUrl) throw new Error('vite preview did not report a URL')
 const origin = new URL(baseUrl).origin
-
-const browser = await chromium.launch(
-  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
-)
 
 try {
   const page = await browser.newPage()

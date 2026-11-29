@@ -8,4 +8,7 @@ trustPolicy: no-downgrade
 
 # Packages allowed to run install/build scripts. Anything unlisted fails the
 # install (strictDepBuilds defaults to true). Review before adding entries.
-allowBuilds: {}
+allowBuilds:
+  # Reviewed: its postinstall only runs `lefthook install`; we do that
+  # explicitly in the "prepare" script instead.
+  lefthook: false
