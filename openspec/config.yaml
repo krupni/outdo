@@ -1,0 +1,45 @@
+schema: spec-driven
+
+# Project context: constraints an agent cannot infer by reading the code.
+context: |
+  Relist is an open-source, client-only web app that migrates a user's data
+  from Microsoft To Do to Google Tasks.
+
+  Hard constraints:
+  - Runs entirely in the user's browser. There is NO backend of ours: no
+    proxy, no database, no serverless functions, no analytics, no telemetry.
+    The app is a static bundle that can be hosted on GitHub Pages or opened
+    from a local build.
+  - The only network destinations allowed at runtime are Microsoft identity
+    and Graph, and Google identity and Tasks API endpoints. Every new
+    destination must be justified in the change's design.md and added to the
+    Content Security Policy explicitly.
+  - OAuth tokens live in memory or sessionStorage only and are never
+    persisted beyond the browser session. Migrated task content is never
+    written anywhere except Google Tasks and, when the user asks, a file the
+    user downloads.
+  - Read-only access to Microsoft (Tasks.Read). Relist never modifies or
+    deletes data in Microsoft To Do.
+  - Self-hosting must stay possible: OAuth client IDs come from build-time
+    env vars, never hardcoded.
+
+  Stack: TypeScript (strict), React, Vite, Tailwind CSS, shadcn/ui, pnpm,
+  Biome, Vitest; Node LTS. Development runs locally, not in Docker.
+  Migration logic lives in framework-agnostic TypeScript modules that do not
+  import React.
+
+  Supply chain: keep runtime dependencies few and justify each new one in
+  design.md; never weaken the pnpm release-age or install-script settings.
+
+  Write all OpenSpec artifacts in English (the project is international and
+  open source).
+
+rules:
+  proposal:
+    - Always state what is out of scope
+    - State the privacy impact (new data read, new network destinations, new storage)
+  design:
+    - List every external API endpoint and OAuth scope the change uses
+  tasks:
+    - Keep each task small enough for one focused pull request step
+    - Include tests for every piece of migration or mapping logic

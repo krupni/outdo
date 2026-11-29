@@ -1,0 +1,28 @@
+# Dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Env (client IDs for local dev / self-hosting). Template: .env.example
+.env.local
+.env.*.local
+
+# Personal AI / scratch space — never committed
+.local/
+.claude/settings.local.json
+.claude/projects/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.claude/launch.json
