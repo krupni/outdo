@@ -25,8 +25,12 @@ context: |
 
   Stack: TypeScript (strict), React, Vite, Tailwind CSS, shadcn/ui, pnpm,
   Biome, Vitest; Node LTS. Development runs locally, not in Docker.
-  Migration logic lives in framework-agnostic TypeScript modules that do not
-  import React.
+  Architecture is ports and adapters (docs/architecture.md, ADRs in
+  docs/adr/): pure domain in src/core/domain, engine and ports in src/core,
+  adapters in src/providers, React UI in src/app with a single composition
+  root. Designs must place new code in these layers and must not break the
+  inward dependency rule; a design that changes an architectural decision
+  must add a superseding ADR.
 
   Supply chain: keep runtime dependencies few and justify each new one in
   design.md; never weaken the pnpm release-age or install-script settings.

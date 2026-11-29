@@ -64,11 +64,14 @@ is introduced by `scaffold-web-app`.)
 ## Impact
 
 - Depends on `scaffold-web-app` being applied first.
-- New code: `src/core/` (models, mapping, engine, journal),
-  `src/providers/microsoft/`, `src/providers/google/`, wizard steps in
-  `src/app/`.
-- New dependencies: `@azure/msal-browser`, `@azure/msal-react`; Google
-  Identity Services is loaded as a script from `accounts.google.com`.
+- New code, placed per `docs/architecture.md`: `src/core/domain/` (models,
+  mapping, errors), `src/core/ports.ts`, `src/core/engine/` (plan, state
+  machine, session, journal), `src/providers/{http,microsoft,google,storage}/`,
+  `src/app/composition.ts` and wizard steps in `src/app/wizard/`.
+- New dependencies: `@azure/msal-browser`, `@azure/msal-react`, `valibot`
+  (runtime validation of API responses, ADR 0004); dev: `msw` for adapter
+  tests. Google Identity Services is loaded as a script from
+  `accounts.google.com`.
 - External setup: an Azure app registration (SPA platform) and a Google Cloud
   OAuth client (Web application) for the hosted instance; self-hosters create
   their own and pass IDs via `VITE_MS_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`.

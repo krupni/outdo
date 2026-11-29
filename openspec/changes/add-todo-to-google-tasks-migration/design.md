@@ -66,28 +66,53 @@ UI calls `requestAccessToken({ prompt: "" })` to continue.
 *Cost*: loading Google's script from `accounts.google.com` — the one
 third-party script, explicitly allowed by `client-only-runtime`.
 
-### Engine architecture (`src/core`)
+### Code placement (ports and adapters)
+
+Follows [docs/architecture.md](../../../docs/architecture.md) and ADRs
+0003–0008; this section only maps the change onto those layers.
 
 ```
-SourceReader (providers/microsoft)  ─┐
-                                     ├─> plan()  ─> MigrationPlan ─> run() ─> Report
-TargetWriter (providers/google)     ─┘         (pure)            (side effects via TargetWriter)
+SourceReader (providers/microsoft) ─┐
+                                    ├─> plan() ─> MigrationPlan ─> session.run() ─> Report
+TargetWriter (providers/google)    ─┘   (pure)                    (writes via TargetWriter,
+JournalStore (providers/storage)   ─────────────────────────────── records IDs in journal)
 ```
 
-- `models.ts`: provider-neutral `SourceList`, `SourceTask`, `TargetTask`,
-  `LossNote`.
-- `mapping/`: pure functions `mapTask(source, options) → { target, losses }`
-  plus `htmlToText`, `recurrenceToText`, `toGoogleDueDate(dateTime, timeZone)`.
-  Windows time-zone names from Graph are mapped to IANA via a static table
-  (Unicode CLDR `windowsZones`), then the calendar date is computed with
-  `Intl.DateTimeFormat`.
-- `plan.ts`: builds an ordered list of operations (create list → create
-  tasks → create subtasks) with stable operation keys.
-- `engine.ts`: async runner with `pause()`, `resume()`, `cancel()`, emitting
-  progress events; React subscribes via a thin hook in `src/app`.
+- **Domain** `src/core/domain/`
+  - `models.ts`: provider-neutral `SourceList`, `SourceTask`,
+    `ChecklistItem`, `TargetList`, `TargetTask`, `LossNote`,
+    `MappingOptions`.
+  - `errors.ts`: `ProviderError` with `kind`
+    (`auth | throttled | transient | permanent`) — ADR 0007.
+  - `mapping/`: pure `mapTask(source, options) → { target, losses }`, plus
+    `htmlToText`, `recurrenceToText`, `toGoogleDueDate(dateTime, timeZone)`
+    and list mapping. Windows time-zone names from Graph are mapped to IANA
+    via a static table (Unicode CLDR `windowsZones`), then the calendar date
+    is computed with `Intl.DateTimeFormat`.
+- **Ports** `src/core/ports.ts`: `SourceReader`, `TargetWriter`,
+  `JournalStore`, `AuthProvider`, `Clock`.
+- **Engine** `src/core/engine/`
+  - `plan.ts`: ordered operations (create list → tasks → subtasks) with
+    stable operation keys.
+  - `state-machine.ts`: states `idle → reading → ready → running ⇄ paused /
+    needsReauth → done | cancelled | failed` as a discriminated union, pure
+    `transition(state, event)` — ADR 0005.
+  - `session.ts`: executes the plan through ports, applies transitions,
+    exposes `subscribe()` / `getSnapshot()` — ADR 0006.
+  - `journal.ts`: operation-key hashing and exactly-once checks — ADR 0008.
+- **Adapters** `src/providers/`
+  - `http/http-client.ts`: `fetch` wrapper with token injection, backoff
+    with jitter, `Retry-After`, error → `ProviderError` mapping.
+  - `microsoft/`: `auth.ts` (MSAL), `dto.ts` (Valibot schemas for Graph
+    responses, ADR 0004), `reader.ts` (`SourceReader`).
+  - `google/`: `auth.ts` (GIS token client), `dto.ts`, `writer.ts`
+    (`TargetWriter`).
+  - `storage/local-storage-journal.ts` (`JournalStore`).
+- **UI** `src/app/`: `composition.ts` wires adapters into a session;
+  `wizard/useMigration.ts` (`useSyncExternalStore`) and `wizard/steps/*`.
 
-Provider modules expose interfaces so the engine is tested against in-memory
-fakes; provider HTTP code is tested with MSW against recorded fixtures.
+Engine tests use in-memory fakes of every port; adapter tests use MSW with
+recorded, anonymized fixtures in `__fixtures__/`.
 
 ### Exactly-once via a journal
 

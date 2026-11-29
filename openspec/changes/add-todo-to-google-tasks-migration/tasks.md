@@ -1,50 +1,61 @@
 # Tasks
 
-## 1. Core models and mapping (pure TypeScript)
+Layers and folders follow `docs/architecture.md`. Groups 1–3 need no OAuth
+credentials; groups 4–5 need test Azure and Google OAuth clients.
 
-- [ ] 1.1 Define provider-neutral models in `src/core/models.ts` (`SourceList`, `SourceTask`, `ChecklistItem`, `TargetTask`, `LossNote`, `MappingOptions`); verify `pnpm typecheck` passes
+## 1. Domain: models and mapping (`src/core/domain`)
+
+- [ ] 1.1 Define domain models in `models.ts` (`SourceList`, `SourceTask`, `ChecklistItem`, `TargetList`, `TargetTask`, `LossNote`, `MappingOptions`) and `ProviderError` with `kind` in `errors.ts`; verify `pnpm typecheck` passes
 - [ ] 1.2 Implement `htmlToText` (paragraphs, line breaks, lists, entities); verify unit tests cover nested lists, `<br>`, entities and plain-text bodies
 - [ ] 1.3 Implement `toGoogleDueDate` with a Windows→IANA zone table; verify tests for dates near midnight in several zones and a browser zone different from the task's
 - [ ] 1.4 Implement `recurrenceToText` for daily, weekly (with days), monthly, yearly and intervals; verify tests for each pattern
 - [ ] 1.5 Implement `mapTask` (title, notes, status, completion, due, checklist as subtasks or text, metadata block, length limits, losses); verify table-driven tests for every scenario in `specs/migration-mapping`
 - [ ] 1.6 Implement list mapping (default list, flagged-email default exclusion, name conflicts); verify unit tests
 
-## 2. Microsoft provider (read-only)
+## 2. Ports and engine (`src/core/ports.ts`, `src/core/engine`)
 
-- [ ] 2.1 Add `@azure/msal-browser` and `@azure/msal-react`, MSAL config (authority `common`, sessionStorage, popup, `Tasks.Read`), `VITE_MS_CLIENT_ID` in `.env.example`; verify sign-in works against a test Azure app registration
-- [ ] 2.2 Add Microsoft origins to `csp.config.ts`; verify the built `index.html` policy contains exactly the documented origins
-- [ ] 2.3 Implement Graph HTTP helper (auth header, paging, `Retry-After`, backoff, GET-only guard); verify MSW tests for paging, 429 and 5xx
-- [ ] 2.4 Implement `SourceReader` (lists, tasks with expanded checklist and linked resources, per-task fallback, attachment names); verify MSW tests with recorded fixtures including a list > 100 tasks
-- [ ] 2.5 Map auth errors (cancelled, consent declined, admin consent required) to user messages; verify unit tests
+- [ ] 2.1 Declare ports `SourceReader`, `TargetWriter`, `JournalStore`, `AuthProvider`, `Clock` and in-memory fakes for tests; verify `pnpm typecheck` and `pnpm lint` (layer rules) pass
+- [ ] 2.2 Implement `plan()` producing ordered operations with stable keys; verify tests for selection, completed-task exclusion, merge targets and loss totals
+- [ ] 2.3 Implement the state machine (`transition(state, event)`) for idle, reading, ready, running, paused, needsReauth, done, cancelled, failed; verify a test for every allowed transition and that illegal events are rejected
+- [ ] 2.4 Implement `journal.ts` (operation-key hashing, exactly-once check); verify tests that no title or notes text is ever passed to `JournalStore`
+- [ ] 2.5 Implement `session.ts` (`run`, `pause`, `resume`, `cancel`, `retryFailed`, `subscribe`/`getSnapshot`, reauth pause, error-kind handling); verify tests with fakes, including interruption at 40/100 and a resume creating exactly 60
+- [ ] 2.6 Implement lost-response duplicate check by fingerprint; verify a test where the fake writer drops a response after creating the task
 
-## 3. Google provider
+## 3. Shared adapters (`src/providers/http`, `src/providers/storage`)
 
-- [ ] 3.1 Load GIS script, implement token client (memory-only token, expiry tracking, re-auth, revoke), `VITE_GOOGLE_CLIENT_ID` in `.env.example`; verify sign-in and revoke against a test Google OAuth client
-- [ ] 3.2 Add Google origins to `csp.config.ts`; verify the built policy and that sign-in works under the CSP
-- [ ] 3.3 Implement Tasks HTTP helper (pacing, backoff on 429/403 rate limit/5xx, `needs-reauth` on 401); verify MSW tests
-- [ ] 3.4 Implement `TargetWriter` (list lists, create list, create task with `parent` and `previous`); verify MSW tests assert order and parent parameters
+- [ ] 3.1 Add `msw` (dev); implement `http-client.ts` (token injection, backoff with jitter, `Retry-After`, mapping to `ProviderError` kinds); verify MSW tests for 401, 403 rate limit, 429 with `Retry-After`, 5xx and network errors
+- [ ] 3.2 Implement `local-storage-journal.ts` (`JournalStore`, clear all); verify tests that only key→ID pairs are stored
 
-## 4. Engine and journal
+## 4. Microsoft adapter (read-only, `src/providers/microsoft`)
 
-- [ ] 4.1 Implement `plan()` producing ordered operations with stable keys; verify tests for selection, completed-task exclusion and merge targets
-- [ ] 4.2 Implement the `localStorage` journal storing only key→ID; verify tests that no title or notes text is ever written to storage
-- [ ] 4.3 Implement `run()` with progress events, pause/resume/cancel, reauth pause and retry-failed; verify tests with in-memory fakes, including interruption at 40/100 and resume creating exactly 60
-- [ ] 4.4 Implement lost-response duplicate check by fingerprint; verify a test where the fake writer drops a response after creating the task
+- [ ] 4.1 Add `@azure/msal-browser`, `@azure/msal-react`, `valibot`; implement `auth.ts` (authority `common`, sessionStorage, popup, `Tasks.Read`) as an `AuthProvider`, `VITE_MS_CLIENT_ID` in `.env.example`; verify sign-in works against a test Azure app registration
+- [ ] 4.2 Add Microsoft origins to `csp.config.ts`; verify the built policy contains exactly the documented origins and `pnpm smoke` passes
+- [ ] 4.3 Write Valibot schemas in `dto.ts` for lists, tasks (with checklist items and linked resources) and attachments; verify tests that a malformed response fails with a field-level error
+- [ ] 4.4 Implement `reader.ts` (`SourceReader`: paging, expanded checklist, per-task fallback, attachment names, GET-only); verify MSW tests with recorded anonymized fixtures, including a list > 100 tasks
+- [ ] 4.5 Map auth errors (cancelled, consent declined, admin consent required) to user-facing messages; verify unit tests
 
-## 5. Wizard UI
+## 5. Google adapter (`src/providers/google`)
 
-- [ ] 5.1 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with mocked MSAL
-- [ ] 5.2 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
-- [ ] 5.3 Connect Google step; verify component tests with mocked token client
-- [ ] 5.4 Review step (per-list target, conflicts with merge/new choice, loss totals, options for subtasks and metadata, estimated requests); verify the start button is the only path to the first write
-- [ ] 5.5 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake engine events
-- [ ] 5.6 Report step (created/skipped/failed/losses, retry failed, download JSON, forget previous migrations); verify the download makes no network request
+- [ ] 5.1 Load GIS, implement `auth.ts` (memory-only token, expiry tracking, re-auth, revoke) as an `AuthProvider`, `VITE_GOOGLE_CLIENT_ID` in `.env.example`; verify sign-in and revoke against a test Google OAuth client
+- [ ] 5.2 Add Google origins to `csp.config.ts`; verify the built policy and that sign-in works under the CSP
+- [ ] 5.3 Write Valibot schemas in `dto.ts` for task lists and tasks; verify malformed-response tests
+- [ ] 5.4 Implement `writer.ts` (`TargetWriter`: list lists, create list, create task with `parent` and `previous`, pacing); verify MSW tests assert order and parent parameters
 
-## 6. Docs and integration
+## 6. Wizard UI (`src/app`)
 
-- [ ] 6.1 Write `docs/self-hosting.md` (Azure SPA registration, Google OAuth client, JS origins, env vars); verify by following it on a clean fork
-- [ ] 6.2 Update README with feature list, what is and is not migrated (mapping table), and privacy section; verify links work
-- [ ] 6.3 Manual end-to-end run with a personal Microsoft account and a test Google account (≥ 3 lists, checklist items, recurring, completed, HTML body); record results in the PR description
+- [ ] 6.1 Add `composition.ts` wiring real adapters and `wizard/useMigration.ts` (`useSyncExternalStore`); verify a hook test with a fake session
+- [ ] 6.2 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with a fake `AuthProvider`
+- [ ] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
+- [ ] 6.4 Connect Google step; verify component tests with a fake `AuthProvider`
+- [ ] 6.5 Review step (per-list target, conflicts with merge/new choice, loss totals, subtask and metadata options, estimated requests); verify the start button is the only path to the first write
+- [ ] 6.6 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake session snapshots
+- [ ] 6.7 Report step (created/skipped/failed/losses, retry failed, download JSON, forget previous migrations); verify the download makes no network request
+
+## 7. Docs and integration
+
+- [ ] 7.1 Write `docs/self-hosting.md` (Azure SPA registration, Google OAuth client, JS origins, env vars); verify by following it on a clean fork
+- [ ] 7.2 Update README (feature list, mapping table, privacy section); verify links work
+- [ ] 7.3 Manual end-to-end run with a personal Microsoft account and a test Google account (≥ 3 lists, checklist items, recurring, completed, HTML body); record results in the PR description
 
 ## Workflow follow-up
 
