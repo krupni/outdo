@@ -107,6 +107,15 @@ describe('MigrationSession — happy path', () => {
     expect(snapshot.progress).toEqual({ total: 7, created: 7, skipped: 0, failed: 0 })
   })
 
+  it('uses tasks already read during discovery instead of reading again', async () => {
+    const { session, reader, mappings } = setup([work], { 'L-work': [task('A')] })
+    await session.load(mappings, options, (listId) =>
+      listId === 'L-work' ? [task('Z')] : undefined,
+    )
+    expect(reader.readCalls).toEqual([])
+    expect(session.getSnapshot().plan?.lists[0]?.tasks.map((t) => t.payload.title)).toEqual(['Z'])
+  })
+
   it('notifies subscribers and keeps the snapshot stable between changes', async () => {
     const { session, mappings } = setup([work], { 'L-work': [task('A')] })
     let notified = 0

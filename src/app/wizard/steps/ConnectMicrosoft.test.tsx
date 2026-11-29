@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { type AuthFailureReason, ProviderError } from '@/core/domain'
 import type { Account, AuthProvider } from '@/core/ports'
@@ -31,9 +32,15 @@ class FakeAuth implements AuthProvider {
 
 const t = strings.microsoft
 
+/** The wizard owns the account; this harness plays that role. */
+function Harness({ auth }: { auth: AuthProvider | undefined }) {
+  const [account, setAccount] = useState<Account | undefined>(() => auth?.currentAccount())
+  return <ConnectMicrosoft auth={auth} account={account} onAccountChange={setAccount} />
+}
+
 describe('ConnectMicrosoft', () => {
   it('connects and shows the account (spec: successful sign-in)', async () => {
-    render(<ConnectMicrosoft auth={new FakeAuth()} />)
+    render(<Harness auth={new FakeAuth()} />)
     await userEvent.click(screen.getByRole('button', { name: t.connect }))
     expect(await screen.findByText('anna@outlook.com')).toBeInTheDocument()
   })
@@ -41,7 +48,7 @@ describe('ConnectMicrosoft', () => {
   it('disconnects (spec: disconnect)', async () => {
     const auth = new FakeAuth()
     auth.account = { id: 'a1', label: 'anna@outlook.com' }
-    render(<ConnectMicrosoft auth={auth} />)
+    render(<Harness auth={auth} />)
     await userEvent.click(screen.getByRole('button', { name: t.disconnect }))
     expect(await screen.findByRole('button', { name: t.connect })).toBeInTheDocument()
   })
@@ -54,14 +61,14 @@ describe('ConnectMicrosoft', () => {
   ])('explains a %s failure and stays on the step', async (reason, message) => {
     const auth = new FakeAuth()
     auth.failWith = reason
-    render(<ConnectMicrosoft auth={auth} />)
+    render(<Harness auth={auth} />)
     await userEvent.click(screen.getByRole('button', { name: t.connect }))
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: t.connect })).toBeEnabled()
   })
 
   it('says when sign-in is not configured', () => {
-    render(<ConnectMicrosoft auth={undefined} />)
+    render(<Harness auth={undefined} />)
     expect(screen.getByText(t.notConfigured)).toBeInTheDocument()
   })
 })

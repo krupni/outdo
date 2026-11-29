@@ -1,4 +1,11 @@
 // Public API of the engine layer. The UI imports from here (via composition).
+export {
+  type DiscoveredList,
+  type DiscoveredListState,
+  Discovery,
+  type DiscoverySnapshot,
+} from './discovery'
+export { type ItemError, toItemError } from './item-error'
 export { Journal, keys, type MigrationAccounts, operationKey } from './journal'
 export {
   type LossTotal,

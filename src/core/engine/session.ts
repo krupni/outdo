@@ -1,4 +1,4 @@
-import { isProviderError, type ListMapping, type Provider, type ProviderErrorKind } from '../domain'
+import { isProviderError, type ListMapping, type Provider, type SourceTask } from '../domain'
 import type {
   Clock,
   ExistingTask,
@@ -7,6 +7,7 @@ import type {
   TargetWriter,
   TaskPayload,
 } from '../ports'
+import { type ItemError, toItemError } from './item-error'
 import { Journal, type MigrationAccounts } from './journal'
 import { type MigrationPlan, type PlannedList, type PlanOptions, plan } from './plan'
 import { canTransition, type EngineEvent, type EngineStatus, transition } from './state-machine'
@@ -39,13 +40,6 @@ export interface SessionDeps {
 export type ItemKind = 'list' | 'task' | 'subtask'
 
 export type SkipReason = 'alreadyMigrated' | 'parentFailed' | 'listFailed'
-
-/** Structured on purpose: no provider message text (it may quote content). */
-export interface ItemError {
-  kind: ProviderErrorKind | 'unexpected'
-  provider?: Provider
-  status?: number
-}
 
 export interface ItemResult {
   key: string
@@ -108,15 +102,6 @@ class StopRun extends Error {
   }
 }
 
-function toItemError(error: unknown): ItemError {
-  if (!isProviderError(error)) return { kind: 'unexpected' }
-  return {
-    kind: error.kind,
-    provider: error.provider,
-    ...(error.status !== undefined ? { status: error.status } : {}),
-  }
-}
-
 /** Google may normalize whitespace; compare content loosely (in memory only). */
 const fingerprint = (text: string) =>
   text
@@ -174,8 +159,15 @@ export class MigrationSession {
 
   // ------------------------------------------------------------ commands
 
-  /** Reads the selected lists and builds the plan. Nothing is written. */
-  async load(selection: readonly ListMapping[], options: PlanOptions): Promise<void> {
+  /**
+   * Reads the selected lists and builds the plan. Nothing is written.
+   * `preloaded` returns tasks already read (by Discovery) to avoid reading twice.
+   */
+  async load(
+    selection: readonly ListMapping[],
+    options: PlanOptions,
+    preloaded?: (listId: string) => readonly SourceTask[] | undefined,
+  ): Promise<void> {
     await this.loop
     this.apply('load')
     this.clearRun()
@@ -183,7 +175,9 @@ export class MigrationSession {
     const lists = []
     for (const mapping of selection) {
       try {
-        lists.push({ mapping, tasks: await this.deps.reader.readTasks(mapping.source.id) })
+        const tasks =
+          preloaded?.(mapping.source.id) ?? (await this.deps.reader.readTasks(mapping.source.id))
+        lists.push({ mapping, tasks })
       } catch (error) {
         this.error = { reason: 'readFailed', listId: mapping.source.id, error: toItemError(error) }
         if (isProviderError(error) && error.kind === 'auth') this.reauth = error.provider

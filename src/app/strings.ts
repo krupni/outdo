@@ -27,6 +27,37 @@ export const strings = {
     notConfigured:
       'Microsoft sign-in is not configured. Set VITE_MS_CLIENT_ID in .env.local (see README).',
   },
+  wizard: {
+    back: 'Back',
+    continue: 'Continue',
+  },
+  chooseLists: {
+    title: 'Choose lists to migrate',
+    description:
+      'Relist reads your lists to count their tasks. Nothing is copied until you confirm on the review step.',
+    loadingLists: 'Reading your lists…',
+    counting: 'Counting tasks…',
+    tasks: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'}`,
+    completedPart: (n: number) => `${n} completed`,
+    selectAll: 'Select all',
+    selectNone: 'Select none',
+    includeCompleted: 'Include completed tasks',
+    badges: { default: 'Default list', shared: 'Shared', flaggedEmails: 'Flagged email' },
+    flaggedHint:
+      'Emails you flagged in Outlook. Unselected by default: they link to mail that stays in Outlook.',
+    listFailed: 'This list could not be read.',
+    retry: 'Retry',
+    readFailed: 'Your lists could not be read from Microsoft.',
+    tryAgain: 'Try again',
+    reconnect: 'Sign in to Microsoft again',
+    summary: (lists: number, tasks: number) =>
+      `${lists} ${lists === 1 ? 'list' : 'lists'}, ${tasks} ${tasks === 1 ? 'task' : 'tasks'} selected`,
+    noneSelected: 'Select at least one list to continue.',
+  },
+  connectGoogle: {
+    title: 'Connect Google Tasks',
+    comingSoon: 'Google sign-in is the next step being built.',
+  },
   authErrors: {
     cancelled: 'Sign-in was cancelled, so no access was granted.',
     popupBlocked: 'The sign-in window was blocked. Allow pop-ups for this site and try again.',

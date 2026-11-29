@@ -16,8 +16,20 @@ function errorKey(error: unknown): ErrorKey {
 }
 
 /** Step 1: connect Microsoft (spec: microsoft-todo-source "Microsoft sign-in"). */
-export function ConnectMicrosoft({ auth }: { auth: AuthProvider | undefined }) {
-  const [account, setAccount] = useState<Account | undefined>(() => auth?.currentAccount())
+interface ConnectMicrosoftProps {
+  auth: AuthProvider | undefined
+  /** Owned by the wizard so later steps know who is connected. */
+  account: Account | undefined
+  onAccountChange: (account: Account | undefined) => void
+  onContinue?: () => void
+}
+
+export function ConnectMicrosoft({
+  auth,
+  account,
+  onAccountChange,
+  onContinue,
+}: ConnectMicrosoftProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ErrorKey>()
   const t = strings.microsoft
@@ -27,7 +39,7 @@ export function ConnectMicrosoft({ auth }: { auth: AuthProvider | undefined }) {
     setBusy(true)
     setError(undefined)
     try {
-      setAccount(await auth.signIn())
+      onAccountChange(await auth.signIn())
     } catch (e) {
       setError(errorKey(e))
     } finally {
@@ -38,7 +50,7 @@ export function ConnectMicrosoft({ auth }: { auth: AuthProvider | undefined }) {
   const disconnect = async () => {
     if (!auth) return
     await auth.signOut()
-    setAccount(undefined)
+    onAccountChange(undefined)
   }
 
   return (
@@ -74,6 +86,11 @@ export function ConnectMicrosoft({ auth }: { auth: AuthProvider | undefined }) {
           <Alert variant="destructive">
             <AlertDescription>{strings.authErrors[error]}</AlertDescription>
           </Alert>
+        )}
+        {auth && account && onContinue && (
+          <Button className="self-end" onClick={onContinue}>
+            {strings.wizard.continue}
+          </Button>
         )}
       </CardContent>
     </Card>
