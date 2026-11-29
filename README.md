@@ -1,0 +1,86 @@
+# Relist
+
+Move your tasks from **Microsoft To Do** to **Google Tasks** — privately, in
+your browser.
+
+> **Status:** early development. The app shell is in place; the migration
+> itself is planned in [`openspec/changes/`](openspec/changes/).
+
+## Why Relist
+
+- **Nothing leaves your browser** except calls to Microsoft and Google
+  themselves. No server, no database, no analytics.
+- **Read-only** access to Microsoft To Do — your source data is never changed.
+- **Review before you migrate** — see exactly what will be copied and what
+  Google Tasks can't represent (recurrence, reminders, importance are kept as
+  text in notes).
+- **Safe to re-run** — interrupted migrations resume without duplicates.
+- **Open source and self-hostable** with your own OAuth client IDs.
+
+## What gets migrated (planned)
+
+| Microsoft To Do                                     | Google Tasks                          |
+| --------------------------------------------------- | ------------------------------------- |
+| List                                                | Task list (default list → "My Tasks") |
+| Title, body                                         | Title, notes (HTML → plain text)      |
+| Completed                                           | Completed                             |
+| Due date                                            | Due date (time kept in notes)         |
+| Checklist items (steps)                             | Subtasks                              |
+| Importance, recurrence, reminder, categories, links | Text block in notes                   |
+| Attachments                                         | Listed by name only                   |
+
+## Roadmap
+
+1. [`scaffold-web-app`](openspec/changes/scaffold-web-app/) — Vite + React +
+   Tailwind + shadcn/ui shell, CSP, CI, GitHub Pages.
+2. [`add-todo-to-google-tasks-migration`](openspec/changes/add-todo-to-google-tasks-migration/)
+   — sign-in, mapping, migration engine, wizard UI.
+3. Later: JSON backup export, Russian/English UI, end-to-end tests.
+
+## Development
+
+Everything runs locally with Node — no Docker needed.
+
+**Requirements**
+
+- **Node.js 24 LTS** (the repo pins it in `.nvmrc`; 22.12+ also works).
+  Install it with any version manager, e.g. `fnm use` or `mise use node@24`.
+- **pnpm 12** (exact version pinned in `package.json` → `packageManager`).
+  Install with `npm install --global pnpm@12`. Older standalone pnpm 10
+  installs cannot switch to pnpm 12 automatically, and Corepack cannot run
+  pnpm 12 either.
+
+**Commands**
+
+```bash
+pnpm install      # install dependencies (supply-chain rules in pnpm-workspace.yaml)
+pnpm dev          # dev server with hot reload at http://localhost:5173
+pnpm build        # production build into dist/ (adds the CSP meta tag)
+pnpm preview      # serve dist/ locally
+pnpm lint         # Biome: lint + format check (pnpm format to auto-fix)
+pnpm typecheck    # TypeScript 7
+pnpm test         # Vitest unit and component tests
+pnpm smoke        # opens dist/ in your installed Chrome, fails on any
+                  # third-party request or CSP violation (run after build)
+pnpm openspec validate --all --strict
+```
+
+**Stack:** Vite 8 · React 19 + React Compiler · TypeScript 7 · Tailwind CSS 4
+· shadcn/ui (Radix) · Biome · Vitest · pnpm 12.
+
+**Notes**
+
+- The dev server has no CSP (Vite needs inline scripts for hot reload); the
+  policy only applies to the production build. Check it with
+  `pnpm build && pnpm smoke`.
+- To build for a sub-path (like GitHub Pages), set `BASE_PATH=/relist/`.
+  `VITE_SOURCE_URL` sets the "Source code" link in the footer.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The project uses
+[OpenSpec](https://openspec.dev/) for spec-driven development.
+
+## License
+
+[MIT](LICENSE)
