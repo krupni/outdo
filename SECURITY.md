@@ -21,6 +21,11 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
   scripts and `eval` are blocked.
 - **Tokens** are kept in memory or `sessionStorage` only, never persisted
   beyond the browser session.
+- **Exports** are built in the browser and handed straight to the browser's
+  download through a temporary object URL. They contain task content only —
+  no account ids, tokens or e-mail addresses — and are never uploaded. The
+  libraries that build them (`papaparse`, `ical.js`, `fflate`) are loaded
+  only when an export starts.
 
 ### Known limitations
 

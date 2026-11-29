@@ -1,7 +1,8 @@
 # Relist
 
 Move your tasks from **Microsoft To Do** to **Google Tasks** — privately, in
-your browser.
+your browser. Or download them as a file: JSON, CSV, Markdown, iCalendar or
+Todoist CSV.
 
 > **Status:** early development. The app shell is in place; the migration
 > itself is planned in [`openspec/changes/`](openspec/changes/).
@@ -14,6 +15,8 @@ your browser.
 - **Review before you migrate** — see exactly what will be copied and what
   Google Tasks can't represent (recurrence, reminders, importance are kept as
   text in notes).
+- **Export without Google** — download your lists as a file for a backup,
+  a spreadsheet or another to-do app. Built in your browser, never uploaded.
 - **Safe to re-run** — interrupted migrations resume without duplicates.
 - **Open source and self-hostable** with your own OAuth client IDs.
 
@@ -29,13 +32,32 @@ your browser.
 | Importance, start date, recurrence, reminder, categories, links | Text block in notes                   |
 | Attachments                                                     | Listed by name only                   |
 
+## Export without Google
+
+After choosing lists, click **Download** instead of **Continue**. Relist reads
+the lists from Microsoft (read-only), builds the file in your browser and
+hands it to your browser's download. Google is not needed, and nothing is
+sent anywhere else.
+
+| Format      | File                                                           | Good for                                                                                                                                                                     |
+| ----------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON        | `relist-microsoft-todo-<date>.json`                            | Complete, versioned backup with every field Relist reads                                                                                                                     |
+| CSV         | `relist-microsoft-todo-<date>.csv`                             | Excel, Numbers, Google Sheets (UTF-8, formula-safe)                                                                                                                          |
+| Markdown    | `relist-microsoft-todo-<date>.md`                              | Obsidian, Notion, any text editor (checkbox lists)                                                                                                                           |
+| iCalendar   | `relist-microsoft-todo-<date>.ics`                             | Thunderbird, Nextcloud Tasks, Evolution (`VTODO` with due dates, recurrence, reminders, steps as subtasks)                                                                   |
+| Todoist CSV | `<list>.csv`, or `relist-todoist-<date>.zip` for several lists | Todoist's project import (priorities, subtasks, recurring dates). Completed tasks are left out because Todoist cannot import them; lists over 300 tasks are split into parts |
+
+The "include completed tasks" choice on the list step applies to every format.
+
 ## Roadmap
 
 1. [`scaffold-web-app`](openspec/changes/scaffold-web-app/) — Vite + React +
    Tailwind + shadcn/ui shell, CSP, CI, GitHub Pages.
 2. [`add-todo-to-google-tasks-migration`](openspec/changes/add-todo-to-google-tasks-migration/)
    — sign-in, mapping, migration engine, wizard UI.
-3. Later: JSON backup export, Russian/English UI, end-to-end tests.
+3. [`add-todo-export`](openspec/changes/add-todo-export/) — download lists
+   as JSON, CSV, Markdown, iCalendar or Todoist CSV.
+4. Later: Russian/English UI, end-to-end tests.
 
 ## Development
 
