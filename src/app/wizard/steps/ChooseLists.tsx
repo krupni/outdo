@@ -1,4 +1,4 @@
-import { LoaderCircle, RotateCw } from 'lucide-react'
+import { Download, LoaderCircle, RotateCw } from 'lucide-react'
 import { useEffect, useId } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
+import type { SourceList } from '@/core/domain'
 import type { DiscoveredList, Discovery } from '@/core/engine'
 import { strings } from '../../strings'
 import { useStore } from '../useStore'
@@ -36,6 +37,8 @@ interface ChooseListsProps {
   onReconnect: () => void
   onBack: () => void
   onContinue: () => void
+  /** Opens the export (spec: todo-export "Export without Google"). */
+  onDownload?: (lists: SourceList[]) => void
 }
 
 /** Step 2: choose lists (spec: migration-run "List selection"). */
@@ -156,9 +159,21 @@ export function ChooseLists(props: ChooseListsProps) {
           <Button variant="ghost" onClick={props.onBack}>
             {strings.wizard.back}
           </Button>
-          <Button disabled={selected.length === 0 || stillCounting} onClick={props.onContinue}>
-            {strings.wizard.continue}
-          </Button>
+          <div className="flex gap-2">
+            {props.onDownload && (
+              <Button
+                variant="outline"
+                disabled={selected.length === 0}
+                onClick={() => props.onDownload?.(selected.map((entry) => entry.list))}
+              >
+                <Download aria-hidden className="size-4" />
+                {strings.export.download}
+              </Button>
+            )}
+            <Button disabled={selected.length === 0 || stillCounting} onClick={props.onContinue}>
+              {strings.wizard.continue}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

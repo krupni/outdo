@@ -47,4 +47,20 @@ describe('Wizard', () => {
     await userEvent.click(screen.getByRole('button', { name: strings.wizard.back }))
     expect(screen.getByText('Groceries')).toBeInTheDocument()
   })
+
+  it('opens the export from the list selection without Google (spec: export without Google)', async () => {
+    const services = {
+      microsoft: new FakeAuth(),
+      todoReader: new FakeSourceReader(lists, { L1: [] }),
+    }
+    render(<App services={services} />)
+    await userEvent.click(screen.getByRole('button', { name: strings.microsoft.connect }))
+    await userEvent.click(await screen.findByRole('button', { name: strings.wizard.continue }))
+    await screen.findByText(strings.chooseLists.summary(1, 0))
+
+    await userEvent.click(screen.getByRole('button', { name: strings.export.download }))
+    expect(screen.getByText(strings.export.title)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: strings.wizard.back }))
+    expect(screen.getByText('Groceries')).toBeInTheDocument()
+  })
 })

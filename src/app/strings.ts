@@ -56,6 +56,39 @@ export const strings = {
     progress: (counted: number, total: number) => `Counting tasks: ${counted} of ${total} lists`,
     waitingForCounts: 'Waiting for task counts of the selected lists…',
   },
+  export: {
+    download: 'Download',
+    title: 'Download your tasks',
+    description:
+      'The file is built in this browser and saved to your device. Nothing is uploaded, and Google is not needed.',
+    formatLegend: 'Format',
+    formats: {
+      json: {
+        label: 'JSON',
+        hint: 'Complete backup with every detail, for programs or a later migration.',
+      },
+      csv: { label: 'CSV', hint: 'Spreadsheet for Excel, Numbers or Google Sheets.' },
+      markdown: {
+        label: 'Markdown',
+        hint: 'Readable notes for Obsidian, Notion or any text editor.',
+      },
+      ical: {
+        label: 'iCalendar (.ics)',
+        hint: 'Tasks for Thunderbird, Nextcloud Tasks, Evolution and similar apps.',
+      },
+      todoist: {
+        label: 'Todoist CSV',
+        hint: "Todoist's import format, one file per list (zipped if several). Completed tasks are left out because Todoist cannot import them. For importing into Todoist, not for opening in a spreadsheet.",
+      },
+    },
+    reading: (list: string, done: number, total: number) =>
+      `Reading ${list} (${done + 1} of ${total})…`,
+    building: 'Building the file…',
+    saved: (name: string) => `Saved ${name}.`,
+    failed: (list: string) => `The list "${list}" could not be read.`,
+    failedUnknown: 'The file could not be created. Please try again.',
+    retry: 'Try again',
+  },
   connectGoogle: {
     title: 'Connect Google Tasks',
     comingSoon: 'Google sign-in is the next step being built.',
