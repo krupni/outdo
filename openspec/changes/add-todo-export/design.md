@@ -32,18 +32,27 @@ request.
 ### Code placement
 
 - `src/core/domain/export/` — pure serializers, one module per format:
-  `toJson`, `toCsv`, `toMarkdown`, `toICalendar`, `toTodoistCsv`, plus
-  `fileName(format, date)`. Input: `ExportList[]` (`{ list: SourceList; tasks: SourceTask[] }`)
-  and `ExportOptions` (`timeZone`, `exportedAt`). Output: `{ content: string;
-  mimeType: string; extension: string }`.
-- `src/core/engine/export.ts` — `runExport(reader, lists, options,
-  onProgress)`: reads the selected lists in order with `readTasks`, filters
-  completed tasks when asked, reports `{ done, total, currentList }`, and
-  throws a `ProviderError` naming the failed list id. Serializers are loaded
-  with dynamic `import()` per format.
+  `toJson`, `toCsv`, `toMarkdown`, `toICalendar`, `toTodoist` (with
+  `toTodoistFiles` for the per-list CSVs), plus
+  `fileName(format, options, prefix?, extension?)`. Input: `ExportList[]`
+  (`{ list: SourceList; tasks: SourceTask[] }`) and `ExportOptions`
+  (`timeZone`, `exportedAt`). Output: `ExportFile` (`{ name: string;
+  mimeType: string; content: string | Uint8Array }`; binary only for the zip).
+  `task-view.ts` holds the shared human-readable view of a task, `ids.ts`
+  the id hashing.
+- `src/core/engine/export.ts` — `runExport(reader, request, onProgress)` with
+  `request = { format, lists, includeCompleted, options }`: reads the
+  selected lists in order with `readTasks`, filters completed tasks when
+  asked, reports `{ done, total, currentList }`, and throws an
+  `ExportReadError` (the failed `SourceList` plus its `ItemError`), so the UI
+  can name the list and ask for a new sign-in when the error kind is `auth`.
+  Serializers are loaded with dynamic `import()` per format.
 - `src/app/wizard/steps/Export.tsx` — format picker, progress, error with
-  retry, and the download. `src/app/download.ts` turns a string into a Blob,
-  clicks a temporary `<a download>`, and revokes the object URL right after.
+  retry (or "sign in again" for `auth` errors), and the download. The
+  list-selection step passes the selected lists to it.
+  `src/app/download.ts` turns the content into a Blob, clicks a temporary
+  `<a download>`, and revokes the object URL 30 s later (an immediate revoke
+  can cancel the download in Firefox and Safari).
 
 ### Field rendering
 
@@ -60,8 +69,17 @@ schedules. JSON keeps Microsoft's original values instead.
   "lists": [{ "id", "name", "kind", "shared", "tasks": [SourceTask…] }] }
 ```
 
-`SourceTask` is serialized as-is (ids are Graph task ids, not account ids).
-No account id, e-mail or token is included.
+`SourceTask` is serialized as-is except for ids: Graph To Do ids are
+Exchange identifiers that embed the mailbox (for personal accounts, the
+account's CID), so list, task and checklist ids are replaced by the first 32
+hex characters of SHA-256 over the source ids (`@noble/hashes`, already a
+dependency). They stay stable across exports. No account id, e-mail or token
+is included.
+
+Links: the human-readable formats only make `http:`, `https:` and `mailto:`
+links clickable (Markdown link, iCal `URL`); others are written as plain
+text. Markdown notes escape `<` and `>` so viewers never render HTML. CSV
+formula neutralization also catches formulas behind leading spaces.
 
 ### CSV — `papaparse`
 
@@ -102,7 +120,7 @@ Mapping per task (`VTODO`):
 | completedAt | `COMPLETED` (UTC) |
 | due / start | `DUE` / `DTSTART` as `VALUE=DATE` (time-of-day only when real) |
 | importance | `PRIORITY`: high 1, normal 5, low 9 |
-| categories | `CATEGORIES` |
+| categories | `CATEGORIES`; the list name is added as one more `CATEGORIES` value, because VTODO has no list property and most apps group imports by category |
 | createdAt | `CREATED` |
 | reminder (only when on) | `VALARM` with `ACTION:DISPLAY`, absolute `TRIGGER` |
 | recurrence | `RRULE` (daily/weekly/monthly/yearly, `INTERVAL`, `BYDAY`, `BYMONTHDAY`, `BYSETPOS`, `BYMONTH`, `COUNT`/`UNTIL`); unknown patterns only as DESCRIPTION text |
@@ -126,12 +144,12 @@ corrupt the `TYPE` header).
 | notes and details | `DESCRIPTION` = the same text as Google notes (`mapTask(...).target.notes`), so both targets read alike; checked checklist items listed there as done |
 | importance | `PRIORITY`: high 1, normal/low 4 — always written, because an empty cell means p1 (highest) |
 | due date | `DATE` as `YYYY-MM-DD` (time appended when real), `DATE_LANG=en` |
-| recurrence | `DATE` as Todoist's English natural language, e.g. `every monday starting 2026-03-10`, `every 2 weeks on mon, thu`, `every month on the 15th`, `every last friday`, `every year on march 10`; patterns it cannot express stay in DESCRIPTION only |
+| recurrence | `DATE` as Todoist's English natural language, `starting <due date>` appended when there is a due date: `every day`, `every 3 days`, `every monday, thursday`, `every weekday`, `every 2 weeks on friday` (one weekday only when the interval is above 1), `every 15th`, `every last friday`, `every 3rd tuesday`, `every mar 10th`. Not expressed, so left to DESCRIPTION only: several weekdays every N weeks, monthly or yearly intervals above 1, relative yearly patterns, unknown patterns, and ranges that end (by date or count) |
 | open checklist item | `TYPE=task`, `INDENT=2` row right after its task, same `PRIORITY` |
 | categories, reminder, start date, links, attachments | DESCRIPTION metadata block (as in the Google mapping) |
 | completed task | left out (Todoist cannot import completed tasks); the step says so |
 
-No formula-injection prefix here: Todoist is not a spreadsheet, and a
+No formula-injection prefix here: Todoist is not a spreadsheet (residual risk: someone may still open the file in Excel, so the step's hint says it is for importing into Todoist, not for spreadsheets), and a
 leading `'` would show up in task names. `AUTHOR`, `RESPONSIBLE`,
 `TIMEZONE` stay empty (Todoist fills them in); `TIMEZONE` empty lets Todoist
 use the account's zone.

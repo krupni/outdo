@@ -41,6 +41,10 @@ read, the export SHALL stop, name the list and offer to retry.
 - **WHEN** reading one selected list fails
 - **THEN** no file is downloaded and the user sees which list failed and a retry action
 
+#### Scenario: Sign-in expired during export
+- **WHEN** Microsoft rejects the session while a list is read
+- **THEN** no file is downloaded and the user is asked to sign in to Microsoft again
+
 ### Requirement: Local and private
 The file SHALL be generated in the browser and handed to the browser's
 download. Nothing SHALL be sent to any server or stored by Relist, and the
@@ -53,7 +57,12 @@ file SHALL NOT contain account ids, tokens or e-mail addresses.
 ### Requirement: JSON is a complete, versioned backup
 The JSON file SHALL contain every list and task field Relist reads, including
 checklist items, linked-resource URLs, attachment names, recurrence and dates
-as given by Microsoft, under a top-level format name and version.
+as given by Microsoft, under a top-level format name and version. Microsoft
+ids SHALL be replaced by stable hashes, because they embed the mailbox.
+
+#### Scenario: No Microsoft ids
+- **WHEN** the same lists are exported twice
+- **THEN** both files have the same hashed ids and neither contains a Microsoft list, task or checklist id
 
 #### Scenario: Round-trip fields
 - **WHEN** a task has a checklist, a recurrence and a reminder
