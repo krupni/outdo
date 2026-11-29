@@ -117,6 +117,7 @@ describe('mapTask — checklist', () => {
 describe('mapTask — fields without a Google equivalent', () => {
   const rich = task({
     importance: 'high',
+    start: { dateTime: '2026-03-01T23:00:00.0000000', timeZone: 'UTC' },
     recurrence: {
       pattern: { type: 'weekly', interval: 1, daysOfWeek: ['monday'] },
       range: { type: 'noEnd' },
@@ -133,6 +134,7 @@ describe('mapTask — fields without a Google equivalent', () => {
     expect(target.notes).toBe(
       [
         METADATA_HEADER,
+        'Starts: 2026-03-02',
         'Important',
         'Repeats: weekly on Monday',
         'Reminder: 2026-03-10 08:00 (Europe/Berlin)',
@@ -146,6 +148,7 @@ describe('mapTask — fields without a Google equivalent', () => {
 
   it('reports every lossy field', () => {
     expect(mapTask(rich, options).losses).toEqual([
+      { field: 'startDate', handling: 'keptAsText', count: 1 },
       { field: 'importance', handling: 'keptAsText', count: 1 },
       { field: 'recurrence', handling: 'keptAsText', count: 1 },
       { field: 'reminder', handling: 'keptAsText', count: 1 },
@@ -177,6 +180,30 @@ describe('mapTask — fields without a Google equivalent', () => {
     })
     expect(target.notes).toBe('Status: Deferred')
     expect(target.notes).not.toContain(METADATA_HEADER)
+  })
+})
+
+describe('mapTask — start date', () => {
+  it('keeps the start date in notes and the due date as due (spec: task with a start date)', () => {
+    const { target, losses } = mapTask(
+      task({
+        start: { dateTime: '2026-03-02T00:00:00.0000000', timeZone: 'Pacific Standard Time' },
+        due: { dateTime: '2026-03-10T00:00:00.0000000', timeZone: 'Pacific Standard Time' },
+      }),
+      options,
+    )
+    expect(target.due).toBe('2026-03-10')
+    expect(target.notes).toBe(`${METADATA_HEADER}\nStarts: 2026-03-02`)
+    expect(losses).toEqual([{ field: 'startDate', handling: 'keptAsText', count: 1 }])
+  })
+
+  it('drops the start date when details are off', () => {
+    const { target, losses } = mapTask(
+      task({ start: { dateTime: '2026-03-02T00:00:00', timeZone: 'UTC' } }),
+      { ...options, keepDetails: false },
+    )
+    expect(target.notes).toBe('')
+    expect(losses).toEqual([{ field: 'startDate', handling: 'dropped', count: 1 }])
   })
 })
 

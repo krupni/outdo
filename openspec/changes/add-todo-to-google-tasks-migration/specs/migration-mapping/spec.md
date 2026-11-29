@@ -69,13 +69,17 @@ instead.
 - **THEN** the notes end with "[x] milk" and "[ ] bread" lines and no subtasks are created
 
 ### Requirement: Fields without a Google equivalent
-Importance, recurrence, reminder, categories, original created date and
-linked-resource URLs SHALL be written to a metadata block at the end of the
-notes when present. Attachments SHALL be listed by file name only.
+Importance, start date, recurrence, reminder, categories, original created
+date and linked-resource URLs SHALL be written to a metadata block at the end
+of the notes when present. Attachments SHALL be listed by file name only.
 
 #### Scenario: Important recurring task
 - **WHEN** a task has high importance and repeats weekly on Monday
 - **THEN** the notes contain lines stating "Important" and "Repeats: weekly on Monday"
+
+#### Scenario: Task with a start date
+- **WHEN** a task starts on 2026-03-02 and is due on 2026-03-10
+- **THEN** the Google task is due on 2026-03-10 and its notes contain the line "Starts: 2026-03-02"
 
 #### Scenario: Metadata disabled
 - **WHEN** the user turns off "keep extra details in notes"

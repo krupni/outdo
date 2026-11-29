@@ -19,15 +19,15 @@ your browser.
 
 ## What gets migrated (planned)
 
-| Microsoft To Do                                     | Google Tasks                          |
-| --------------------------------------------------- | ------------------------------------- |
-| List                                                | Task list (default list → "My Tasks") |
-| Title, body                                         | Title, notes (HTML → plain text)      |
-| Completed                                           | Completed                             |
-| Due date                                            | Due date (time kept in notes)         |
-| Checklist items (steps)                             | Subtasks                              |
-| Importance, recurrence, reminder, categories, links | Text block in notes                   |
-| Attachments                                         | Listed by name only                   |
+| Microsoft To Do                                                 | Google Tasks                          |
+| --------------------------------------------------------------- | ------------------------------------- |
+| List                                                            | Task list (default list → "My Tasks") |
+| Title, body                                                     | Title, notes (HTML → plain text)      |
+| Completed                                                       | Completed                             |
+| Due date                                                        | Due date (time kept in notes)         |
+| Checklist items (steps)                                         | Subtasks                              |
+| Importance, start date, recurrence, reminder, categories, links | Text block in notes                   |
+| Attachments                                                     | Listed by name only                   |
 
 ## Roadmap
 

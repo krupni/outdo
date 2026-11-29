@@ -75,6 +75,12 @@ function collectDetails(
       always: true,
     })
   }
+  // Google Tasks has no start date: keep it as text, read like a due date.
+  const start = task.start ? toGoogleDueDate(task.start, options.timeZone) : undefined
+  if (start) {
+    const when = start.time ? `${start.date} ${withZone(start.time, start.zone)}` : start.date
+    lines.push({ text: `Starts: ${when}`, field: 'startDate' })
+  }
   if (task.importance === 'high') lines.push({ text: 'Important', field: 'importance' })
   if (task.recurrence) {
     lines.push({ text: `Repeats: ${recurrenceToText(task.recurrence)}`, field: 'recurrence' })

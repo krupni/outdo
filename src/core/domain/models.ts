@@ -99,6 +99,8 @@ export interface SourceTask {
   status: SourceTaskStatus
   importance: Importance
   due?: ZonedDateTime
+  /** When the user planned to start (Graph `startDateTime`). */
+  start?: ZonedDateTime
   completedAt?: ZonedDateTime
   /** Present only when the reminder is switched on. */
   reminder?: ZonedDateTime
@@ -162,6 +164,7 @@ export type LossField =
   | 'notes'
   | 'status'
   | 'dueTime'
+  | 'startDate'
   | 'importance'
   | 'recurrence'
   | 'reminder'
