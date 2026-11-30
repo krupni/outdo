@@ -343,9 +343,6 @@ function ListRow(props: {
         <label htmlFor={id} className="flex flex-wrap items-center gap-2 text-sm font-medium">
           <span className="truncate">{list.name}</span>
           {list.kind === 'default' && <Badge variant="secondary">{t.badges.default}</Badge>}
-          {list.kind === 'flaggedEmails' && (
-            <Badge variant="outline">{t.badges.flaggedEmails}</Badge>
-          )}
           {list.shared && <Badge variant="outline">{t.badges.shared}</Badge>}
         </label>
         <span

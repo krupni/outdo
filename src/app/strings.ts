@@ -54,7 +54,7 @@ export const strings = {
     todoist: {
       name: 'Todoist CSV',
       short: 'Todoist CSV',
-      hint: "Todoist's import format, one file per list. Completed tasks are left out because Todoist cannot import them.",
+      hint: "One file per list for Todoist. Active tasks only (Todoist doesn't import completed ones).",
       /** Shorter line for the start page; the hint above shows in the app when Todoist is chosen. */
       pitch: 'Ready to import directly into Todoist.',
     },
@@ -158,8 +158,7 @@ export const strings = {
   },
   chooseLists: {
     title: 'Your lists',
-    description:
-      'OutDo reads your lists to count their tasks. Nothing is copied until you press the button below.',
+    description: 'Nothing is exported or changed until you click the button below.',
     loadingLists: 'Reading your lists…',
     counting: 'Counting tasks…',
     tasks: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'}`,
@@ -167,9 +166,9 @@ export const strings = {
     selectAll: 'Select all',
     selectNone: 'Select none',
     includeCompleted: 'Include completed tasks',
-    badges: { default: 'Default list', shared: 'Shared', flaggedEmails: 'Flagged email' },
+    badges: { default: 'Default list', shared: 'Shared' },
     flaggedHint:
-      'Emails you flagged in Outlook. Unselected by default: they link to mail that stays in Outlook.',
+      'Emails flagged in Outlook. Skipped by default since they only link back to your inbox.',
     listFailed: 'This list could not be read.',
     retry: 'Retry',
     readFailed: 'Your lists could not be read from Microsoft.',

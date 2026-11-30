@@ -58,7 +58,7 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
       expect(within(list).getByText(d.pitch)).toBeInTheDocument()
     }
     // The start page keeps Todoist short; the app explains completed tasks when it is chosen.
-    expect(within(list).queryByText(/completed tasks are left out/i)).not.toBeInTheDocument()
+    expect(within(list).queryByText(/import completed/i)).not.toBeInTheDocument()
     expect(items[0]).toHaveTextContent(strings.destinations.google.unavailable)
   })
 

@@ -24,9 +24,7 @@ describe('destinations (task 2.1)', () => {
   })
 
   it('says Todoist leaves out completed tasks', () => {
-    expect(DESTINATIONS.find((d) => d.id === 'todoist')?.hint).toMatch(
-      /completed tasks are left out/i,
-    )
+    expect(DESTINATIONS.find((d) => d.id === 'todoist')?.hint).toMatch(/doesn't import completed/i)
   })
 
   it('defaults to CSV and tells files from Google', () => {
