@@ -20,16 +20,13 @@ other products; **OutDo** says what it does ("out of To Do") and reads as
   (sub)domain: a `PAGES_BASE_PATH` repository variable overrides the
   default `/<repo>/` base path.
 - In-flight spec deltas that name files or the product are updated in place.
-- A new mark that fits the name: the "O" of OutDo, open on the right, with
-  an arrow leaving it (header logo and favicon; PNG/SVG exports for the
-  OAuth consent screens, GitHub and Product Hunt are generated outside the
-  repository).
 
 Out of scope:
 
 - Accepted ADRs keep the old name (they are never edited); a reader can map
   it from this change.
-- A domain purchase, renaming the local folder.
+- A new logo (the mark has no letters), a domain purchase, renaming the
+  local folder.
 
 Privacy impact:
 
