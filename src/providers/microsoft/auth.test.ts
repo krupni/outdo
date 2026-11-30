@@ -15,7 +15,7 @@ const account = {
   localAccountId: 'local-id',
   environment: 'login.microsoftonline.com',
   tenantId: 'tenant-id',
-  username: 'anna@outlook.com',
+  username: 'anna@example.com',
   name: 'Anna',
 } as AccountInfo
 
@@ -77,9 +77,9 @@ describe('MicrosoftAuth', () => {
     expect(auth.currentAccount()).toBeUndefined()
     await expect(auth.signIn()).resolves.toEqual({
       id: 'home-id.tenant-id',
-      label: 'anna@outlook.com',
+      label: 'anna@example.com',
     })
-    expect(auth.currentAccount()?.label).toBe('anna@outlook.com')
+    expect(auth.currentAccount()?.label).toBe('anna@example.com')
   })
 
   it('restores the account after a reload in the same tab', () => {
@@ -170,7 +170,7 @@ describe('toProviderError (task 4.5)', () => {
     const msal = new FakeMsal()
     msal.staleInteraction = true
     const auth = new MicrosoftAuth(msal)
-    await expect(auth.signIn()).resolves.toMatchObject({ label: 'anna@outlook.com' })
+    await expect(auth.signIn()).resolves.toMatchObject({ label: 'anna@example.com' })
     expect(msal.overrides).toBe(1)
   })
 
