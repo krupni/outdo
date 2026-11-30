@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ProviderError, type SourceList, type SourceTask } from '../domain'
-import { FakeSourceReader, FakeTargetWriter } from '../testing/fakes'
-import { type ExportProgress, ExportReadError, runExport } from './export'
+import { deferred, FakeSourceReader, FakeTargetWriter } from '../testing/fakes'
+import { EXPORT_CONCURRENCY, type ExportProgress, ExportReadError, runExport } from './export'
 
 const list = (id: string, name: string): SourceList => ({
   id,
@@ -35,8 +35,8 @@ describe('runExport (task 2.1)', () => {
     )
     expect(reader.readCalls).toEqual(['L1', 'L2'])
     expect(progress).toEqual([
-      { done: 0, total: 2, currentList: 'Work' },
-      { done: 1, total: 2, currentList: 'Home' },
+      { done: 0, total: 2 },
+      { done: 1, total: 2 },
       { done: 2, total: 2 },
     ])
     const doc = JSON.parse(file.content as string)
@@ -101,5 +101,60 @@ describe('runExport (task 2.1)', () => {
       options,
     })
     expect(writer.calls).toEqual([])
+  })
+
+  describe('parallel lists (task 5.1)', () => {
+    const many = Array.from({ length: 7 }, (_, i) => list(`L${i}`, `List ${i}`))
+    const manyTasks = Object.fromEntries(many.map((l) => [l.id, [task(`${l.id}-t`)]]))
+
+    it(`reads up to ${EXPORT_CONCURRENCY} lists at once and keeps the list order in the file`, async () => {
+      const reader = new FakeSourceReader(many, manyTasks)
+      const read = reader.readTasks.bind(reader)
+      let active = 0
+      let peak = 0
+      reader.readTasks = async (id) => {
+        active++
+        peak = Math.max(peak, active)
+        // Later lists finish first, so order cannot come from completion order.
+        await new Promise((r) => setTimeout(r, 10 - Number(id.slice(1))))
+        active--
+        return read(id)
+      }
+      const progress: number[] = []
+      const file = await runExport(
+        reader,
+        { format: 'json', lists: many, includeCompleted: true, options },
+        (p) => progress.push(p.done),
+      )
+      expect(peak).toBe(EXPORT_CONCURRENCY)
+      const doc = JSON.parse(file.content as string)
+      expect(doc.lists.map((l: { name: string }) => l.name)).toEqual(many.map((l) => l.name))
+      expect(progress).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    })
+
+    it('stops picking new lists after the first failure and names that list', async () => {
+      const reader = new FakeSourceReader(many, manyTasks)
+      const gate = deferred()
+      reader.readTasks = async (id) => {
+        reader.readCalls.push(id)
+        if (id === 'L1') throw new ProviderError('auth', 'expired', { provider: 'microsoft' })
+        await gate.promise
+        return []
+      }
+      const run = runExport(reader, {
+        format: 'csv',
+        lists: many,
+        includeCompleted: true,
+        options,
+      }).then(
+        () => undefined,
+        (e: unknown) => e,
+      )
+      await new Promise((r) => setTimeout(r, 5))
+      gate.resolve()
+      const error = await run
+      expect(error).toMatchObject({ list: { id: 'L1' }, error: { kind: 'auth' } })
+      expect(reader.readCalls).toEqual(['L0', 'L1', 'L2'])
+    })
   })
 })

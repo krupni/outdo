@@ -351,3 +351,130 @@ describe('parseRetryAfter', () => {
     expect(parseRetryAfter('soon', now)).toBeUndefined()
   })
 })
+
+describe('HttpClient.getBatch (ADR 0013)', () => {
+  type Sub = { id: string; method: string; url: string }
+  const batchUrl = `${BASE}/$batch`
+
+  /** Answers each batch with `answer(sub, round)`; records every batch body. */
+  function batchServer(
+    answer: (sub: Sub, round: number) => { status: number; body?: unknown; headers?: object },
+  ) {
+    const bodies: { requests: Sub[] }[] = []
+    server.use(
+      http.post(batchUrl, async ({ request }) => {
+        const body = (await request.json()) as { requests: Sub[] }
+        bodies.push(body)
+        const round = bodies.length
+        return HttpResponse.json({
+          responses: body.requests.map((sub) => ({ id: sub.id, ...answer(sub, round) })),
+        })
+      }),
+    )
+    return bodies
+  }
+
+  const gets = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ id: String(i), path: path`/lists/${`L ${i}`}/items` }))
+
+  it('sends GET sub-requests only, relative to the base URL, and returns them in order', async () => {
+    const bodies = batchServer((sub) => ({ status: 200, body: { value: [sub.url] } }))
+    const { http: c } = client()
+    const results = await c.getBatch([
+      { id: 'a', path: '/lists/1/items', query: { $select: 'name' } },
+      { id: 'b', path: path`/lists/${'x/y'}/items` },
+    ])
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0]?.requests).toEqual([
+      { id: 'a', method: 'GET', url: '/lists/1/items?%24select=name' },
+      { id: 'b', method: 'GET', url: '/lists/x%2Fy/items' },
+    ])
+    expect(results.map((r) => [r.id, r.status])).toEqual([
+      ['a', 200],
+      ['b', 200],
+    ])
+    expect(results[0]?.body).toEqual({ value: ['/lists/1/items?%24select=name'] })
+  })
+
+  it('rejects more than 20 requests, duplicate ids and paths that leave the base URL', async () => {
+    const { http: c } = client()
+    await expect(c.getBatch(gets(21))).rejects.toThrow(RangeError)
+    await expect(
+      c.getBatch([
+        { id: '1', path: '/a' },
+        { id: '1', path: '/b' },
+      ]),
+    ).rejects.toThrow(RangeError)
+    await expect(c.getBatch([{ id: '1', path: '/../../other/x' }])).rejects.toMatchObject({
+      kind: 'permanent',
+      message: 'Invalid request URL',
+    })
+  })
+
+  it('returns other sub-statuses to the caller', async () => {
+    batchServer((sub) => (sub.id === '1' ? { status: 404, body: { error: {} } } : { status: 200 }))
+    const { http: c } = client()
+    const results = await c.getBatch(gets(3))
+    expect(results.map((r) => r.status)).toEqual([200, 404, 200])
+  })
+
+  it('retries the whole batch on a 503 like a read (idempotent POST)', async () => {
+    let calls = 0
+    server.use(
+      http.post(batchUrl, () => {
+        calls++
+        return calls === 1
+          ? HttpResponse.json({}, { status: 503 })
+          : HttpResponse.json({ responses: [{ id: '0', status: 200, body: {} }] })
+      }),
+    )
+    const { http: c, sleeps } = client()
+    await expect(c.getBatch(gets(1))).resolves.toHaveLength(1)
+    expect(calls).toBe(2)
+    expect(sleeps).toHaveLength(1)
+  })
+
+  it('throws auth on a 401 envelope', async () => {
+    server.use(http.post(batchUrl, () => HttpResponse.json({}, { status: 401 })))
+    await expect(client().http.getBatch(gets(1))).rejects.toMatchObject({ kind: 'auth' })
+  })
+
+  it('resends only the throttled sub-requests after Retry-After (spec: two of twenty throttled)', async () => {
+    const bodies = batchServer((sub, round) =>
+      round === 1 && (sub.id === '3' || sub.id === '7')
+        ? { status: 429, headers: { 'Retry-After': '3' }, body: { error: {} } }
+        : { status: 200, body: { id: sub.id } },
+    )
+    const { http: c, sleeps, waits } = client()
+    const results = await c.getBatch(gets(20))
+    expect(bodies).toHaveLength(2)
+    expect(bodies[1]?.requests.map((r) => r.id)).toEqual(['3', '7'])
+    expect(sleeps).toEqual([3000])
+    expect(waits).toMatchObject([{ reason: 'throttled', delayMs: 3000 }])
+    expect(results.map((r) => r.status)).toEqual(Array(20).fill(200))
+    expect(results[7]?.body).toEqual({ id: '7' })
+  })
+
+  it('throws throttled when the throttle budget is used up', async () => {
+    batchServer(() => ({ status: 429, headers: { 'retry-after': '40' } }))
+    const { http: c } = client()
+    await expect(c.getBatch(gets(2))).rejects.toMatchObject({ kind: 'throttled' })
+  })
+
+  it('cannot loop forever on Retry-After: 0 (backoff fills the budget)', async () => {
+    const bodies = batchServer(() => ({ status: 429, headers: { 'Retry-After': '0' } }))
+    const { http: c, sleeps } = client()
+    await expect(c.getBatch(gets(1))).rejects.toMatchObject({ kind: 'throttled' })
+    expect(sleeps.every((ms) => ms > 0)).toBe(true)
+    expect(bodies.length).toBeLessThan(15)
+  })
+
+  it('fails with a permanent error on a malformed envelope, without its content', async () => {
+    server.use(http.post(batchUrl, () => HttpResponse.json({ nope: 'SECRET-BODY' })))
+    const error = await client()
+      .http.getBatch(gets(1))
+      .catch((e: unknown) => e)
+    expect(error).toMatchObject({ kind: 'permanent' })
+    expect(String((error as Error).message)).not.toContain('SECRET')
+  })
+})

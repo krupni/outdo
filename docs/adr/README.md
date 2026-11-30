@@ -15,8 +15,9 @@ costs. The current picture is in [../architecture.md](../architecture.md).
 | [0008](0008-sequential-run-with-id-journal.md) | Sequential run with an ID-only journal                  | Accepted, amended by 0011 |
 | [0009](0009-biome.md)                          | Biome instead of ESLint + Prettier                      | Accepted                  |
 | [0010](0010-supply-chain-hardening.md)         | Supply-chain hardening with pnpm                        | Accepted                  |
-| [0011](0011-no-blind-retries-for-writes.md)    | No blind retries for writes                             | Accepted                  |
+| [0011](0011-no-blind-retries-for-writes.md)    | No blind retries for writes                             | Accepted, amended by 0013 |
 | [0012](0012-dependency-policy.md)              | Dependency policy: proven packages for general problems | Accepted                  |
+| [0013](0013-graph-json-batching-for-reads.md)  | Graph JSON batching for reads                           | Accepted                  |
 
 ## Adding a record
 

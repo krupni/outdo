@@ -53,8 +53,8 @@ src/
     ports.ts       SourceReader, TargetWriter, JournalStore, AuthProvider, Clock
     testing/       in-memory fakes of every port — for tests only
   providers/
-    http/          http-client.ts — fetch wrapper: token, retries, Retry-After
-    microsoft/     auth.ts (MSAL), dto.ts (Valibot schemas), reader.ts
+    http/          http-client.ts — fetch wrapper: token, retries, Retry-After, JSON batching (ADR 0013)
+    microsoft/     auth.ts (MSAL), dto.ts (Valibot schemas), reader.ts, gate.ts (≤ 4 requests in flight)
     google/        auth.ts (Google Identity Services), dto.ts, writer.ts
     storage/       local-storage-journal.ts
   app/

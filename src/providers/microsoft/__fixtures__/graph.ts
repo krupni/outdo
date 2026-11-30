@@ -4,6 +4,8 @@
  * patternedRecurrence); all content is made up — never paste real data here.
  */
 
+import { HttpResponse, http } from 'msw/http'
+
 export const GRAPH = 'https://graph.microsoft.com/v1.0'
 
 export const listsPage1 = {
@@ -138,4 +140,42 @@ export const attachmentsPage = {
     { '@odata.type': '#microsoft.graph.taskFileAttachment', id: 'att-1', name: 'ticket.pdf' },
     { '@odata.type': '#microsoft.graph.taskFileAttachment', id: 'att-2', name: 'map.png' },
   ],
+}
+
+/** A sub-request of a Graph JSON batch, as Relist sends it. */
+export interface BatchSub {
+  id: string
+  method: string
+  url: string
+}
+
+/**
+ * Fake `POST /$batch`: runs every sub-request against the other registered
+ * handlers (msw intercepts the inner fetch), like Graph does, and reports
+ * each sub-request so tests can check it is a GET.
+ */
+export function batchHandler(onSub: (sub: BatchSub) => void = () => {}) {
+  return http.post(`${GRAPH}/$batch`, ({ request }) => answerBatch(request, onSub))
+}
+
+/** The body of the fake `$batch` answer, for handlers that wrap it. */
+export async function answerBatch(
+  request: Request,
+  onSub: (sub: BatchSub) => void = () => {},
+): Promise<Response> {
+  const { requests } = (await request.json()) as { requests: BatchSub[] }
+  const responses = await Promise.all(
+    requests.map(async (sub) => {
+      onSub(sub)
+      const response = await fetch(GRAPH + sub.url, { method: sub.method })
+      const body = await response.json().catch(() => undefined)
+      return {
+        id: sub.id,
+        status: response.status,
+        headers: Object.fromEntries(response.headers),
+        body,
+      }
+    }),
+  )
+  return HttpResponse.json({ responses })
 }

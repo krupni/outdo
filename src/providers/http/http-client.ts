@@ -6,8 +6,8 @@ import { type Provider, ProviderError, type ProviderErrorKind } from '../../core
  * ADR 0011): token injection, pacing, backoff with jitter, Retry-After, and
  * translation of every failure into a ProviderError.
  *
- * Retry rules:
- * - reads (GET) retry rate limits, 408, 5xx, network errors and broken bodies;
+ * Retry rules (by idempotency, ADR 0013):
+ * - reads (GET, and GET-only JSON batches) retry rate limits, 408, 5xx, network errors and broken bodies;
  * - writes (POST) retry only rate limits (429, 403 rate-limit reasons), which
  *   certainly were not applied. A write failure that may have been applied
  *   (network error, timeout, 408, 5xx, a 2xx body that cannot be read) is
@@ -64,8 +64,38 @@ export interface HttpClientOptions {
 
 export type Query = Record<string, string | number | boolean | undefined>
 
-/** What a read-only adapter may use: no write methods at all. */
-export type ReadOnlyHttp = Pick<HttpClient, 'get' | 'getUrl'>
+/** What a read-only adapter may use: no write methods at all (getBatch sends GETs only). */
+export type ReadOnlyHttp = Pick<HttpClient, 'get' | 'getUrl' | 'getBatch'>
+
+/** One GET inside a JSON batch (ADR 0013). */
+export interface BatchGet {
+  /** Unique within the batch; echoed in the response. */
+  id: string
+  /** Path under the base URL, built with path`…`. */
+  path: string
+  query?: Query
+}
+
+export interface BatchResult {
+  id: string
+  status: number
+  /** Parsed JSON of the sub-response (validate it in the adapter). */
+  body: unknown
+}
+
+/** Graph's limit for one JSON batch. */
+export const MAX_BATCH_SIZE = 20
+
+const BatchEnvelope = v.object({
+  responses: v.array(
+    v.object({
+      id: v.string(),
+      status: v.number(),
+      headers: v.optional(v.record(v.string(), v.string())),
+      body: v.optional(v.unknown()),
+    }),
+  ),
+})
 
 const DEFAULT_RETRY: RetryPolicy = {
   maxAttempts: 6,
@@ -122,6 +152,13 @@ async function googleError(response: Response) {
   } catch {
     return undefined
   }
+}
+
+/** Graph sub-response headers are a plain object; names are case-insensitive. */
+function retryAfterHeader(headers: Record<string, string> | undefined): string | null {
+  if (!headers) return null
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === 'retry-after')
+  return key ? (headers[key] ?? null) : null
 }
 
 /** Keeps only the error type: messages of parse and network errors can quote bodies and hosts. */
@@ -185,6 +222,103 @@ export class HttpClient {
     )
   }
 
+  /**
+   * Sends up to 20 GETs in one `POST {base}/$batch` (Microsoft Graph JSON
+   * batching, ADR 0013). The batch is idempotent and retried like a read.
+   * Throttled sub-requests (429, or 503 with Retry-After) are resent on their
+   * own within the throttle budget; every other sub-response is returned,
+   * in the order of `requests`.
+   */
+  async getBatch(requests: readonly BatchGet[]): Promise<BatchResult[]> {
+    if (requests.length === 0) return []
+    // Programmer errors, not provider failures: callers chunk by MAX_BATCH_SIZE.
+    if (requests.length > MAX_BATCH_SIZE) throw new RangeError('Too many requests in one batch')
+    if (new Set(requests.map((r) => r.id)).size !== requests.length) {
+      throw new RangeError('Duplicate batch request id')
+    }
+    const base = this.options.baseUrl.replace(/\/$/, '')
+    let items: { id: string; method: 'GET'; url: string }[]
+    let batchUrl: URL
+    try {
+      batchUrl = this.url('/$batch')
+      items = requests.map((r) => {
+        const url = this.url(r.path, r.query)
+        // Sub-request URLs are relative to the base: `..` must not climb above it.
+        if (!url.href.startsWith(`${base}/`)) throw new RangeError('Path escaped the base URL')
+        return { id: r.id, method: 'GET', url: url.href.slice(base.length) }
+      })
+    } catch {
+      throw this.error(
+        { kind: 'permanent', notApplied: true, retryable: false },
+        'Invalid request URL',
+      )
+    }
+
+    const results = new Map<string, BatchResult>()
+    let pending = items
+    let throttledWaitMs = 0
+    for (let round = 1; ; round++) {
+      const raw = await this.send('POST', batchUrl, { requests: pending }, true)
+      const parsed = v.safeParse(BatchEnvelope, raw)
+      if (!parsed.success) {
+        throw this.error(
+          { kind: 'permanent', notApplied: true, retryable: false },
+          'Unexpected batch response',
+        )
+      }
+      const byId = new Map(parsed.output.responses.map((r) => [r.id, r]))
+      const throttled: typeof pending = []
+      let delayMs = 0
+      let throttledStatus = 429
+      for (const item of pending) {
+        const response = byId.get(item.id)
+        if (!response) {
+          throw this.error(
+            { kind: 'transient', notApplied: true, retryable: false },
+            'Batch response is missing an item',
+          )
+        }
+        const retryAfterMs = parseRetryAfter(retryAfterHeader(response.headers), this.now())
+        if (response.status === 429 || (response.status === 503 && retryAfterMs !== undefined)) {
+          throttled.push(item)
+          throttledStatus = response.status
+          // A Retry-After of 0 gets the backoff instead, so the throttle
+          // budget always runs out and the loop cannot spin.
+          delayMs = Math.max(delayMs, retryAfterMs || this.backoff(round))
+          continue
+        }
+        results.set(item.id, { id: item.id, status: response.status, body: response.body })
+      }
+      if (throttled.length === 0) break
+
+      if (
+        throttledWaitMs + delayMs > this.retry.throttleBudgetMs ||
+        delayMs > this.retry.maxRetryAfterMs
+      ) {
+        throw this.error(
+          {
+            kind: 'throttled',
+            status: throttledStatus,
+            notApplied: true,
+            retryable: false,
+            retryAfterMs: delayMs,
+          },
+          'Batch requests throttled',
+        )
+      }
+      throttledWaitMs += delayMs
+      this.options.onWait?.({
+        provider: this.options.provider,
+        reason: 'throttled',
+        attempt: round,
+        delayMs,
+      })
+      await this.sleep(delayMs)
+      pending = throttled
+    }
+    return requests.map((r) => results.get(r.id) as BatchResult)
+  }
+
   post(pathname: string, body: unknown, query?: Query): Promise<unknown> {
     return this.withUrl(
       () => this.url(pathname, query),
@@ -218,8 +352,17 @@ export class HttpClient {
     return url
   }
 
-  private async send(method: 'GET' | 'POST', url: URL, body?: unknown): Promise<unknown> {
-    const isWrite = method !== 'GET'
+  /**
+   * `idempotent` decides the retry rules (ADR 0011, amended by 0013): GETs
+   * and GET-only batches are retried like reads, other POSTs like writes.
+   */
+  private async send(
+    method: 'GET' | 'POST',
+    url: URL,
+    body?: unknown,
+    idempotent = method === 'GET',
+  ): Promise<unknown> {
+    const isWrite = !idempotent
     let throttledWaitMs = 0
     for (let attempt = 1; ; attempt++) {
       let failure: Failure
@@ -232,7 +375,9 @@ export class HttpClient {
       }
 
       const throttled = failure.kind === 'throttled'
-      const delayMs = failure.retryAfterMs ?? this.backoff(attempt)
+      // A Retry-After of 0 gets the backoff instead, so retries always pause
+      // and the throttle budget runs out.
+      const delayMs = failure.retryAfterMs || this.backoff(attempt)
       const withinBudget = throttled
         ? throttledWaitMs + delayMs <= this.retry.throttleBudgetMs
         : attempt < this.retry.maxAttempts

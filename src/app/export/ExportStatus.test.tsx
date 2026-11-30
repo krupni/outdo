@@ -130,7 +130,7 @@ describe('useExport and ExportStatus (task 2.3)', () => {
     const { save } = setup(reader)
 
     await go()
-    expect(await screen.findByText(t.reading('Home', 1, 2))).toBeInTheDocument()
+    expect(await screen.findByText(t.reading(1, 2))).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
 

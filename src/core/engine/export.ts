@@ -10,10 +10,16 @@ import { type ItemError, toItemError } from './item-error'
  */
 
 export interface ExportProgress {
+  /** Lists read completely so far. */
   done: number
   total: number
-  currentList?: string
 }
+
+/**
+ * Lists read at the same time. The Microsoft reader keeps Graph's limit of 4
+ * requests in flight across all of them (ADR 0013).
+ */
+export const EXPORT_CONCURRENCY = 3
 
 export class ExportReadError extends Error {
   override readonly name = 'ExportReadError'
@@ -53,19 +59,31 @@ export async function runExport(
 ): Promise<ExportFile> {
   const serializer = SERIALIZERS[request.format]() // start loading while reading
   const total = request.lists.length
-  const read: ExportList[] = []
-  for (const [done, list] of request.lists.entries()) {
-    onProgress({ done, total, currentList: list.name })
-    try {
-      const tasks = await reader.readTasks(list.id)
-      read.push({
-        list,
-        tasks: request.includeCompleted ? tasks : tasks.filter((t) => t.status !== 'completed'),
-      })
-    } catch (error) {
-      throw new ExportReadError(list, toItemError(error))
+  // Results by list index, so the file keeps the user's list order.
+  const read: ExportList[] = new Array(total)
+  let next = 0
+  let done = 0
+  let failure: ExportReadError | undefined
+  onProgress({ done, total })
+
+  const worker = async () => {
+    while (!failure && next < total) {
+      const index = next++
+      const list = request.lists[index] as SourceList
+      try {
+        const tasks = await reader.readTasks(list.id)
+        read[index] = {
+          list,
+          tasks: request.includeCompleted ? tasks : tasks.filter((t) => t.status !== 'completed'),
+        }
+        if (!failure) onProgress({ done: ++done, total })
+      } catch (error) {
+        // The first failure wins; the other workers stop picking new lists.
+        failure ??= new ExportReadError(list, toItemError(error))
+      }
     }
   }
-  onProgress({ done: total, total })
+  await Promise.all(Array.from({ length: Math.min(EXPORT_CONCURRENCY, total) }, worker))
+  if (failure) throw failure
   return (await serializer)(read, request.options)
 }

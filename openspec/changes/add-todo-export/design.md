@@ -43,7 +43,8 @@ request.
 - `src/core/engine/export.ts` — `runExport(reader, request, onProgress)` with
   `request = { format, lists, includeCompleted, options }`: reads the
   selected lists in order with `readTasks`, filters completed tasks when
-  asked, reports `{ done, total, currentList }`, and throws an
+  asked, reports `{ done, total }` (lists read so far; up to 3 lists are read at
+once since `speed-up-microsoft-reading`), and throws an
   `ExportReadError` (the failed `SourceList` plus its `ItemError`), so the UI
   can name the list and ask for a new sign-in when the error kind is `auth`.
   Serializers are loaded with dynamic `import()` per format.

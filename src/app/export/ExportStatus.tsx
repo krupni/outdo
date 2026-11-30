@@ -19,12 +19,12 @@ export function ExportStatus({ state, onRetry, onReconnect }: ExportStatusProps)
   if (state.kind === 'idle') return null
 
   if (state.kind === 'running') {
-    const { done, total, currentList } = state.progress
+    const { done, total } = state.progress
     return (
       <div className="flex flex-col gap-2" aria-live="polite">
         <Progress value={(done / Math.max(total, 1)) * 100} />
         <p className="text-muted-foreground text-sm">
-          {currentList ? t.reading(currentList, done, total) : t.building}
+          {done < total ? t.reading(done, total) : t.building}
         </p>
       </div>
     )

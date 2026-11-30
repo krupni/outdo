@@ -5,6 +5,7 @@ import { ProviderError } from '../../core/domain'
 import { HttpClient } from '../http/http-client'
 import {
   attachmentsPage,
+  batchHandler,
   completedTask,
   GRAPH,
   listsPage1,
@@ -14,19 +15,25 @@ import {
 } from './__fixtures__/graph'
 import { GRAPH_BASE_URL, GraphReader } from './reader'
 
-const server = setupServer()
 const methods: string[] = []
+const server = setupServer(
+  batchHandler((sub) =>
+    // Only To Do read endpoints (spec: batch content).
+    methods.push(sub.url.startsWith('/me/todo/lists/') ? `batched ${sub.method}` : 'batched ?'),
+  ),
+)
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
   server.events.on('request:start', ({ request }) => {
-    methods.push(request.method)
+    // A JSON batch is a POST that may only carry GETs (spec: batches contain only reads).
+    methods.push(new URL(request.url).pathname === '/v1.0/$batch' ? 'batch' : request.method)
   })
 })
 afterEach(() => {
   server.resetHandlers()
   // The reader must never write to Microsoft To Do (spec: read-only behavior).
-  expect(methods.every((m) => m === 'GET')).toBe(true)
+  expect(methods.every((m) => m === 'GET' || m === 'batch' || m === 'batched GET')).toBe(true)
   methods.length = 0
 })
 afterAll(() => server.close())
@@ -175,7 +182,11 @@ describe('GraphReader.readTasks', () => {
       ),
     )
     const [task] = await reader().readTasks('list-2')
-    expect(queries).toEqual(['%24top=100&%24expand=checklistItems%2ClinkedResources', '%24top=100'])
+    expect(queries).toEqual([
+      '%24top=100&%24expand=checklistItems%2ClinkedResources',
+      '%24top=100&%24expand=checklistItems',
+      '%24top=100',
+    ])
     expect(task).toMatchObject({
       checklist: [{ id: 'c-1', text: 'Step', checked: false }],
       links: [{ url: 'https://example.com/x', name: 'X' }],

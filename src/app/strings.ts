@@ -164,8 +164,7 @@ export const strings = {
     continueToGoogle: 'Continue to Google Tasks',
   },
   export: {
-    reading: (list: string, done: number, total: number) =>
-      `Reading ${list} (${done + 1} of ${total})…`,
+    reading: (done: number, total: number) => `Reading lists: ${done} of ${total}…`,
     building: 'Building the file…',
     saved: (name: string) => `Saved ${name}.`,
     savedHint: 'Pick another format to download the same lists again.',
