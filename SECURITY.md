@@ -17,8 +17,9 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
   Microsoft and Google. There is no server of ours that could leak data.
 - **Content Security Policy.** The production build ships a CSP that only
   allows the app's own origin plus the Microsoft/Google endpoints listed in
-  [`csp.config.ts`](csp.config.ts). Scripts are limited to `'self'`; inline
-  scripts and `eval` are blocked.
+  [`csp.config.ts`](csp.config.ts). Scripts are limited to `'self'` plus
+  Google Identity Services (`https://accounts.google.com`), which is loaded
+  only when you open the Google step; inline scripts and `eval` are blocked.
 - **Tokens** are kept in memory or `sessionStorage` only, never persisted
   beyond the browser session.
 - **Exports** are built in the browser and handed straight to the browser's
@@ -28,6 +29,14 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
   only when an export starts.
 
 ### Known limitations
+
+- **Google's sign-in script runs in the page.** Google Identity Services is
+  loaded from `accounts.google.com` when you open the Google step, and it
+  cannot be pinned with Subresource Integrity because Google updates it in
+  place. Like any script in the page, it could read what the page shows
+  (task titles) and the Microsoft token cache in `sessionStorage`, and talk
+  to the origins the CSP allows. Relist trusts Google here as the identity
+  provider you are signing in to; it is the only third-party script.
 
 - On GitHub Pages the CSP is delivered as a `<meta>` tag because Pages cannot
   set response headers. Meta-tag CSP cannot set `frame-ancestors` (clickjacking

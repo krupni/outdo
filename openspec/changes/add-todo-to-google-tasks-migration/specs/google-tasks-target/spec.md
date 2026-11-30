@@ -9,7 +9,8 @@ into Google Tasks reliably, in order, and within the API's limits.
 
 ### Requirement: Google sign-in with Tasks access
 The app SHALL let the user sign in with a Google account and grant access to
-Google Tasks only.
+Google Tasks plus the account's basic identity (email and account id), and
+nothing else.
 
 #### Scenario: Successful sign-in
 - **WHEN** the user clicks "Connect Google" and grants access

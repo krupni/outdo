@@ -4,8 +4,9 @@ Move your tasks from **Microsoft To Do** to **Google Tasks** — privately, in
 your browser. Or download them as a file: JSON, CSV, Markdown, iCalendar or
 Todoist CSV.
 
-> **Status:** early development. The app shell is in place; the migration
-> itself is planned in [`openspec/changes/`](openspec/changes/).
+> **Status:** early development. Export to files works; the Google Tasks
+> migration is implemented and being tested with real accounts. Planned and
+> in-flight work is in [`openspec/changes/`](openspec/changes/).
 
 ## Why Relist
 
@@ -31,11 +32,22 @@ Todoist CSV.
 3. **Download or move.** For a file, the button says what you get
    (**Download CSV**, **Download Markdown**, …) and the file is saved right
    there; pick another format to download the same lists again. For Google
-   Tasks, **Continue to Google Tasks** opens the migration steps (connect
-   Google, review, migrate, report) — shown as "not available yet" until the
-   migration lands.
+   Tasks, **Continue to Google Tasks** opens four steps:
+   - **Connect Google** — a Google window asks for access to Google Tasks
+     and your email address, nothing else;
+   - **Review** — where each list goes (a name that already exists in
+     Google can be merged or kept separate), what Google Tasks cannot store,
+     and how many requests it will take; nothing is written before
+     **Start migration**;
+   - **Migrate** — live progress, pause, resume and cancel; if a sign-in
+     expires, reconnect and it continues where it stopped;
+   - **Report** — what was created, skipped or failed, **Retry failed**,
+     and a report to download.
 
-## What gets migrated (planned)
+   Without a Google client ID (self-hosting), Google Tasks shows as "not
+   available yet".
+
+## What gets migrated
 
 | Microsoft To Do                                                 | Google Tasks                          |
 | --------------------------------------------------------------- | ------------------------------------- |
@@ -46,6 +58,24 @@ Todoist CSV.
 | Checklist items (steps)                                         | Subtasks                              |
 | Importance, start date, recurrence, reminder, categories, links | Text block in notes                   |
 | Attachments                                                     | Listed by name only                   |
+
+## Privacy
+
+- **No server, no analytics, no cookies set by Relist.** The page talks only
+  to Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`) and
+  Google (`accounts.google.com`, `oauth2.googleapis.com` for revoking on
+  Disconnect, `openidconnect.googleapis.com`, `tasks.googleapis.com`); the
+  Content Security Policy blocks everything else.
+- **Microsoft: read-only** (`Tasks.Read`). **Google:** Google Tasks plus your
+  email (shown on screen) and account id (used only inside the hashed resume
+  keys).
+- **Tokens** stay in this tab: Microsoft's in `sessionStorage`, Google's in
+  memory. Both are gone when you close the tab; **Disconnect** also revokes
+  Google's.
+- **Resume journal:** `localStorage` keeps opaque operation keys and Google
+  ids so an interrupted migration can continue without duplicates — never
+  titles, notes or other content. **Forget previous migrations** clears it.
+- **Task content** goes only to Google Tasks or into a file you download.
 
 ## Export without Google
 
@@ -91,11 +121,19 @@ Everything runs locally with Node — no Docker needed.
 
 **Configuration**
 
-Copy `.env.example` to `.env.local` and set `VITE_MS_CLIENT_ID` to the
-Application (client) ID of a Microsoft Entra app registration (platform
-**Single-page application**, redirect URI `http://localhost:5173/redirect.html`,
-API permission `Tasks.Read`). Without it the app runs, but Microsoft sign-in
-is disabled.
+Copy `.env.example` to `.env.local` and set:
+
+- `VITE_MS_CLIENT_ID` — Application (client) ID of a Microsoft Entra app
+  registration (platform **Single-page application**, redirect URI
+  `http://localhost:5173/redirect.html`, API permission `Tasks.Read`).
+  Without it the app runs, but Microsoft sign-in is disabled.
+- `VITE_GOOGLE_CLIENT_ID` — Client ID of a Google Cloud OAuth client of type
+  **Web application** (JavaScript origin `http://localhost:5173`, Google
+  Tasks API enabled). Without it, Google Tasks shows as "not available yet".
+
+Step-by-step registrations, also for your own hosted instance:
+[docs/self-hosting.md](docs/self-hosting.md). Restart `pnpm dev` after
+changing `.env.local`.
 
 **Commands**
 

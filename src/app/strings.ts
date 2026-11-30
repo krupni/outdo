@@ -73,7 +73,7 @@ export const strings = {
       },
       readOnly: {
         title: 'Read-only and temporary',
-        text: 'Relist can only read your tasks and basic profile, and forgets your sign-in when you close the tab.',
+        text: 'Relist only reads your Microsoft To Do and basic profile, and forgets both sign-ins when you close the tab.',
       },
       free: {
         title: 'Free and open source',
@@ -111,8 +111,8 @@ export const strings = {
         a: 'CSV for a spreadsheet, JSON for a complete backup, Markdown for notes apps, iCalendar for task apps such as Thunderbird or Nextcloud, and Todoist CSV to import into Todoist.',
       },
       {
-        q: 'Why does the Microsoft window set cookies?',
-        a: "The sign-in window is Microsoft's own page, and Microsoft uses cookies there to sign you in. Relist itself sets no cookies.",
+        q: 'Why do the sign-in windows set cookies?',
+        a: "The sign-in windows are Microsoft's and Google's own pages, and they use cookies there to sign you in. Relist itself sets no cookies.",
       },
       {
         q: 'Is it really free?',
@@ -172,9 +172,130 @@ export const strings = {
     failedUnknown: 'The file could not be created. Please try again.',
     retry: 'Try again',
   },
+  waits: {
+    throttled: (provider: string, seconds: number) =>
+      `${provider} asked Relist to slow down. Trying again in ${seconds} s…`,
+    transient: (provider: string, seconds: number) =>
+      `${provider} did not answer. Trying again in ${seconds} s…`,
+    providers: { microsoft: 'Microsoft', google: 'Google' },
+  },
   connectGoogle: {
     title: 'Connect Google Tasks',
-    comingSoon: 'Google sign-in is the next step being built.',
+    description:
+      'Relist asks Google for access to your task lists and your email address, nothing else. Relist forgets the access when you close this tab; Disconnect also revokes it with Google.',
+    connect: 'Connect Google',
+    connecting: 'Waiting for the Google window…',
+    loading: 'Loading Google sign-in…',
+    loadFailed: 'Google sign-in could not be loaded. Check your connection and try again.',
+    tryAgain: 'Try again',
+    connectedAs: 'Connected as',
+    disconnect: 'Disconnect',
+    continue: 'Review the migration',
+    listsFailed: 'Your Google task lists could not be read. Try again.',
+    network: 'Google could not be reached. Check your connection and try again.',
+    tasksRequired:
+      'Relist needs access to Google Tasks to copy your tasks. Please allow it in the Google window.',
+  },
+  review: {
+    title: 'Review before anything is written',
+    description: 'Nothing has been written to Google yet. Check where each list goes, then start.',
+    reading: 'Reading your tasks from Microsoft…',
+    readFailed: (list: string) => `The list "${list}" could not be read.`,
+    tryAgain: 'Try again',
+    target: {
+      googleDefault: 'My Tasks (Google default list)',
+      new: 'New list',
+      existing: 'Existing list',
+    },
+    conflict: (name: string) => `Google already has a list named "${name}".`,
+    createNew: 'Create a new list',
+    merge: 'Add to the existing list',
+    counts: (tasks: number, subtasks: number) =>
+      `${tasks} ${tasks === 1 ? 'task' : 'tasks'}${subtasks ? `, ${subtasks} ${subtasks === 1 ? 'subtask' : 'subtasks'}` : ''}`,
+    options: 'Options',
+    subtasks: 'Copy steps as Google subtasks',
+    subtasksHint: 'Off: steps are written into the task notes as a checklist.',
+    keepDetails: 'Keep extra details in notes',
+    keepDetailsHint:
+      'Importance, reminders, repeats, categories and links that Google Tasks cannot store.',
+    totals: (lists: number, tasks: number, subtasks: number, requests: number) =>
+      `${lists} ${lists === 1 ? 'list' : 'lists'}, ${tasks} ${tasks === 1 ? 'task' : 'tasks'}, ${subtasks} ${subtasks === 1 ? 'subtask' : 'subtasks'} — about ${requests} requests to Google.`,
+    lossesTitle: 'What changes in Google Tasks',
+    noLosses: 'Everything fits into Google Tasks as it is.',
+    loss: (field: string, handling: string, tasks: number) =>
+      `${field}: ${handling} (${tasks} ${tasks === 1 ? 'task' : 'tasks'})`,
+    fields: {
+      title: 'Long titles',
+      notes: 'Long notes',
+      status: 'Status',
+      dueTime: 'Due times',
+      startDate: 'Start dates',
+      importance: 'Importance',
+      recurrence: 'Repeats',
+      reminder: 'Reminders',
+      categories: 'Categories',
+      links: 'Links',
+      attachments: 'Attachments',
+      checklist: 'Steps',
+      completedAt: 'Completion dates',
+      createdAt: 'Creation dates',
+    },
+    handling: {
+      keptAsText: 'kept as text in notes',
+      dropped: 'not copied',
+      truncated: 'shortened',
+      notCopied: 'not copied',
+    },
+    order: 'Tasks keep the order Microsoft returns them in.',
+    reauth: (provider: string) => `Your ${provider} sign-in expired. Reconnect to read your lists.`,
+    reconnect: (provider: string) => `Reconnect ${provider}`,
+    start: 'Start migration',
+    back: 'Back',
+  },
+  migrate: {
+    title: 'Copying your tasks to Google',
+    keepOpen: 'Keep this tab open until it is done.',
+    current: (list: string) => `Now: ${list}`,
+    counts: (created: number, skipped: number, failed: number, total: number) =>
+      `${created} created, ${skipped} skipped, ${failed} failed of ${total}`,
+    pause: 'Pause',
+    resume: 'Resume',
+    cancel: 'Cancel',
+    paused: 'Paused. Nothing is lost: resume whenever you like.',
+    rateLimited:
+      'Google limited how much Relist can write for now. Resume later; what was copied stays.',
+    offline: 'Google could not be reached. Check your connection and resume.',
+    reauth: (provider: string) =>
+      `Your ${provider} sign-in expired. Reconnect to continue where it stopped.`,
+    reconnect: (provider: string) => `Reconnect ${provider}`,
+    otherAccount: (provider: string) =>
+      `That is a different ${provider} account. Reconnect with the account you started with to continue.`,
+    leaveWarning: 'A migration is running. Leave anyway?',
+  },
+  report: {
+    titleDone: 'Migration finished',
+    titleCancelled: 'Migration cancelled',
+    titleStopped: 'Migration stopped',
+    journalUnavailable:
+      'Your browser stopped Relist from saving its progress, so it stopped to avoid creating duplicates. Check Google Tasks before running it again.',
+    unexpected:
+      'Something unexpected stopped the migration. What was created stays in Google Tasks.',
+    summary: (created: number, skipped: number, failed: number) =>
+      `${created} created, ${skipped} skipped, ${failed} failed.`,
+    failedTitle: 'Not copied',
+    skippedTitle: 'Skipped',
+    reasons: {
+      alreadyMigrated: 'already copied in an earlier run',
+      parentFailed: 'its task could not be copied',
+      listFailed: 'its list could not be created',
+    },
+    retryFailed: 'Retry failed',
+    download: 'Download report',
+    forget: 'Forget previous migrations',
+    forgetHint: 'The next run copies everything again, even what is already in Google.',
+    forgotten: 'Previous migrations forgotten.',
+    openGoogle: 'Open Google Tasks',
+    again: 'Back to my lists',
   },
   authErrors: {
     cancelled: 'Sign-in was cancelled, so no access was granted.',

@@ -106,6 +106,13 @@ export interface AuthProvider {
   /** Forgets the session; for Google this also revokes the token (spec: Disconnect). */
   signOut(): Promise<void>
   currentAccount(): Account | undefined
+  /**
+   * Optional warm-up before `signIn`, e.g. loading the provider's sign-in
+   * script. Called when the user opens that provider's step, never on first
+   * page load (spec: client-only-runtime "First load network activity"), so
+   * the popup can open right on the click.
+   */
+  prepare?(): Promise<void>
 }
 
 export interface Clock {

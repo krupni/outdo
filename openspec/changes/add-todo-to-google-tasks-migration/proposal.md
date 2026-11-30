@@ -38,7 +38,9 @@ Privacy impact:
   and linked-resource URLs; the user's display name/email from the ID tokens
   of both providers (shown in the UI only).
 - **New network destinations**: `login.microsoftonline.com`,
-  `graph.microsoft.com`, `accounts.google.com`, `tasks.googleapis.com`.
+  `graph.microsoft.com`, `accounts.google.com`, `oauth2.googleapis.com`
+  (token revocation on Disconnect), `openidconnect.googleapis.com` (Google
+  email and account id, once after sign-in), `tasks.googleapis.com`.
 - **New storage**: OAuth tokens in memory/sessionStorage for the session
   only; a resume journal in `localStorage` that contains only opaque source
   and target IDs (no titles, notes or other content), clearable by the user.

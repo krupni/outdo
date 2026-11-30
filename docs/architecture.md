@@ -56,12 +56,14 @@ src/
     http/          http-client.ts — fetch wrapper: token, retries, Retry-After, JSON batching (ADR 0013)
     microsoft/     auth.ts (MSAL), dto.ts (Valibot schemas), reader.ts, gate.ts (≤ 4 requests in flight)
     google/        auth.ts (Google Identity Services), dto.ts, writer.ts
-    storage/       local-storage-journal.ts
+    storage/       local-storage-journal.ts, memory-journal.ts (when storage is blocked)
   app/
     composition.ts real adapters → engine; tests wire fakes instead
     start/         start page shown before Microsoft is connected
     wizard/        Wizard.tsx (screens), steps/*, sign-in hook
     export/        in-place file export (useExport, ExportStatus)
+    google/        Google path: GoogleFlow (one MigrationSession), ConnectGoogle, Review, Migrate, Report
+    waits.ts       WaitNotices: "waiting before trying again" from the HTTP clients (WaitBanner)
     testing/       UI-only fakes (e.g. Microsoft sign-in)
     layout/, theme/, destinations.ts, strings.ts, config.ts
   components/ui/   shadcn/ui components (generated, owned by the repo)
@@ -84,7 +86,11 @@ src/
    `TargetWriter`. Before each write it checks the `JournalStore`; after
    each success it records `operation key → Google ID`.
 5. **Events.** The session emits state snapshots. React reads them with
-   `useSyncExternalStore` through `useMigration()`.
+   `useSyncExternalStore` through `useStore()`. One more small external
+   store exists besides the engine's (ADR 0006 allows plain stores, no
+   library): `WaitNotices` in `src/app/waits.ts`, fed by the HTTP clients'
+   `onWait` in the composition root, so every screen can show "waiting
+   before trying again" without passing it through the engine.
 6. **Report.** The final snapshot holds created, skipped, failed and lossy
    items; the report step renders it and can download it as JSON.
 

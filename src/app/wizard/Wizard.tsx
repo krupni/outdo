@@ -1,25 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import type { SourceList } from '@/core/domain'
 import { Discovery } from '@/core/engine'
 import type { Account } from '@/core/ports'
 import { DEFAULT_DESTINATION, type DestinationId } from '../destinations'
-import { type Step, Stepper } from '../layout/Stepper'
+import { GoogleFlow } from '../google/GoogleFlow'
 import { useServices } from '../services'
 import { StartPage } from '../start/StartPage'
-import { strings } from '../strings'
 import { ChooseLists, type ListSelection } from './steps/ChooseLists'
-import { ConnectGoogle } from './steps/ConnectGoogle'
 import { useMicrosoftSignIn } from './useMicrosoftSignIn'
-
-/** Steps of the Google path, shown once the user continues to Google Tasks. */
-export const GOOGLE_STEPS: readonly Step[] = [
-  { id: 'connect-google', label: strings.steps.connectGoogle },
-  { id: 'review', label: strings.steps.review },
-  { id: 'migrate', label: strings.steps.migrate },
-  { id: 'report', label: strings.steps.report },
-]
-
-/** Index into GOOGLE_STEPS while on the Google path. */
-type GoogleStep = number
 
 const EMPTY_SELECTION: ListSelection = { chosen: new Map(), includeCompleted: true }
 
@@ -29,19 +17,20 @@ const EMPTY_SELECTION: ListSelection = { chosen: new Map(), includeCompleted: tr
  * the lists (specs: start-page, destination-choice, migration-run "Guided steps").
  */
 export function Wizard() {
-  const { microsoft, todoReader, google } = useServices()
+  const { microsoft, todoReader, google, tasksWriter, journal, clock } = useServices()
   const [account, setAccount] = useState<Account | undefined>(() => microsoft?.currentAccount())
   const [selection, setSelection] = useState<ListSelection>(EMPTY_SELECTION)
   const [destination, setDestination] = useState<DestinationId>(DEFAULT_DESTINATION)
-  const [googleStep, setGoogleStep] = useState<GoogleStep>()
+  /** The lists sent to Google; set while on the Google path. */
+  const [googleLists, setGoogleLists] = useState<SourceList[]>()
   // One discovery per connected Microsoft account; it caches what it read.
   const [discovery, setDiscovery] = useState<Discovery | undefined>(() =>
     account && todoReader ? new Discovery(todoReader) : undefined,
   )
   const heading = useRef<HTMLHeadingElement>(null)
-  const googleAvailable = google !== undefined
+  const googleAvailable = Boolean(google && tasksWriter && journal && clock)
 
-  const screen = !account || !discovery ? 'start' : googleStep === undefined ? 'choose' : 'google'
+  const screen = !account || !discovery ? 'start' : googleLists === undefined ? 'choose' : 'google'
   const firstRender = useRef(true)
   // Move focus to the new screen's heading so keyboard and screen-reader
   // users land on it; not on first load, where the browser decides.
@@ -58,7 +47,7 @@ export function Wizard() {
   const changeAccount = (next: Account | undefined) => {
     setAccount(next)
     setSelection(EMPTY_SELECTION)
-    setGoogleStep(undefined)
+    setGoogleLists(undefined)
     setDiscovery(next && todoReader ? new Discovery(todoReader) : undefined)
   }
 
@@ -85,12 +74,15 @@ export function Wizard() {
     )
   }
 
-  if (screen === 'google' && googleStep !== undefined) {
+  if (screen === 'google' && googleLists) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
-        <Stepper steps={GOOGLE_STEPS} current={googleStep} />
-        <ConnectGoogle headingRef={heading} onBack={() => setGoogleStep(undefined)} />
-      </div>
+      <GoogleFlow
+        microsoftAccount={account}
+        lists={googleLists}
+        includeCompleted={selection.includeCompleted}
+        onBack={() => setGoogleLists(undefined)}
+        headingRef={heading}
+      />
     )
   }
 
@@ -104,7 +96,7 @@ export function Wizard() {
       destination={destination}
       onDestinationChange={setDestination}
       googleAvailable={googleAvailable}
-      onContinueToGoogle={() => setGoogleStep(0)}
+      onContinueToGoogle={setGoogleLists}
       onDisconnect={() => void disconnect().catch(() => {})}
       onReconnect={() => void reconnect()}
       headingRef={heading}

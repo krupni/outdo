@@ -1,0 +1,74 @@
+# Self-hosting Relist
+
+Relist is a static site: build it with your own OAuth client IDs and serve
+`dist/` from any static host (GitHub Pages, Netlify, your own server). Both
+client IDs are public by nature — every single-page app ships them — but
+use your own, so sign-in screens show your app and your quota.
+
+You need two registrations: one in Microsoft Entra (to read To Do) and one
+in Google Cloud (to write Google Tasks). Without the Google one, Relist
+still exports files; Google Tasks then shows as "not available yet".
+
+Below, `<origin>` is where you serve Relist, e.g. `https://you.github.io`,
+and `<base>` is its path, e.g. `/relist/` (or `/` at the root). For local
+development both are `http://localhost:5173` and `/`.
+
+## 1. Microsoft Entra app registration
+
+1. Open the [Azure portal](https://portal.azure.com/) → **Microsoft Entra ID** →
+   **App registrations** → **New registration**.
+2. **Supported account types:** _Accounts in any organizational directory and
+   personal Microsoft accounts_.
+3. **Redirect URI:** platform **Single-page application (SPA)**, URI
+   `<origin><base>redirect.html` (locally `http://localhost:5173/redirect.html`).
+   Add one URI per place you serve Relist.
+4. **API permissions** → **Add a permission** → **Microsoft Graph** →
+   **Delegated** → `Tasks.Read`. Nothing else: Relist never writes to
+   Microsoft To Do.
+5. Copy **Application (client) ID** → `VITE_MS_CLIENT_ID`.
+
+Work or school accounts may need an administrator to approve the app
+(Relist tells the user when that happens); personal accounts work at once.
+
+## 2. Google Cloud OAuth client
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a
+   project (or pick one).
+2. **APIs & Services** → **Library** → enable **Google Tasks API**.
+3. **Google Auth Platform** (OAuth consent screen): app name, support email,
+   and the scopes `openid`, `email` and `https://www.googleapis.com/auth/tasks`.
+   While the app is in _Testing_, add your own Google account under **Test
+   users**.
+4. **Clients** → **Create client** → type **Web application**.
+   **Authorized JavaScript origins:** `<origin>` (locally
+   `http://localhost:5173`). No redirect URI is needed: Relist uses Google
+   Identity Services' token popup.
+5. Copy **Client ID** → `VITE_GOOGLE_CLIENT_ID`.
+
+`…/auth/tasks` is a _sensitive_ scope: a public instance used by people
+outside your test users needs Google's OAuth app verification. Until then
+Google shows an "unverified app" screen and caps the number of users.
+
+## 3. Build and serve
+
+```bash
+cp .env.example .env.local   # then fill in both client IDs
+pnpm install
+pnpm build                   # dist/ with the Content Security Policy
+pnpm smoke                   # optional: first load makes only same-origin requests
+```
+
+For a sub-path build set `BASE_PATH`, e.g. `BASE_PATH=/relist/ pnpm build`.
+On GitHub Actions, set `VITE_MS_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` as
+repository **variables**; the deploy workflow passes them to the build, so
+forks never deploy with someone else's IDs.
+
+## What your instance talks to
+
+The Content Security Policy in `csp.config.ts` allows only these origins
+besides your own: `login.microsoftonline.com` and `graph.microsoft.com`
+(Microsoft sign-in and To Do), `accounts.google.com` (Google sign-in script
+and popup), `oauth2.googleapis.com` (revoking Google access on Disconnect),
+`openidconnect.googleapis.com` (Google email and account id,
+once after sign-in) and `tasks.googleapis.com` (Google Tasks). There is no
+server of yours or ours in between.

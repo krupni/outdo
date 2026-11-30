@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { SourceList } from '@/core/domain'
-import { FakeSourceReader } from '@/core/testing/fakes'
+import { FakeJournal, FakeSourceReader, FakeTargetWriter } from '@/core/testing/fakes'
 import { App } from '../App'
 import type { Services } from '../composition'
 import { strings } from '../strings'
-import { FakeMicrosoftAuth } from '../testing/fakeAuth'
+import { FakeGoogleAuth, FakeMicrosoftAuth } from '../testing/fakeAuth'
 
 const lists: SourceList[] = [{ id: 'L1', name: 'Groceries', kind: 'regular', shared: false }]
 const anna = { id: 'a1', label: 'anna@example.com' }
@@ -58,7 +58,10 @@ describe('Wizard (task 6.1)', () => {
       <App
         services={services({
           microsoft: new FakeMicrosoftAuth(anna),
-          google: new FakeMicrosoftAuth(),
+          google: new FakeGoogleAuth(),
+          tasksWriter: new FakeTargetWriter(),
+          journal: new FakeJournal(),
+          clock: { now: () => Date.now() },
         })}
       />,
     )
@@ -76,7 +79,7 @@ describe('Wizard (task 6.1)', () => {
     ])
     expect(steps[0]).toHaveAttribute('aria-current', 'step')
     expect(
-      screen.getByRole('heading', { level: 1, name: strings.connectGoogle.title }),
+      await screen.findByRole('heading', { level: 1, name: strings.connectGoogle.title }),
     ).toHaveFocus()
 
     await userEvent.click(screen.getByRole('button', { name: strings.wizard.back }))

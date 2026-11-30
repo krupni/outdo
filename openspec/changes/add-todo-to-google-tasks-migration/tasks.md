@@ -38,24 +38,24 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 - [ ] 5.1 Load GIS, implement `auth.ts` (memory-only token, expiry tracking, re-auth, revoke) as an `AuthProvider` plus a `TokenSource` for the HTTP client, `VITE_GOOGLE_CLIENT_ID` in `.env.example`; verify sign-in and revoke against a test Google OAuth client
 - [ ] 5.2 Add Google origins to `csp.config.ts`; verify the built policy and that sign-in works under the CSP
-- [ ] 5.3 Write Valibot schemas in `dto.ts` for task lists and tasks; verify malformed-response tests
-- [ ] 5.4 Implement `writer.ts` (`TargetWriter`: list lists, create list, create task with `parent` and `previous`, pacing); verify MSW tests assert order and parent parameters
+- [x] 5.3 Write Valibot schemas in `dto.ts` for task lists and tasks; verify malformed-response tests
+- [x] 5.4 Implement `writer.ts` (`TargetWriter`: list lists, create list, create task with `parent` and `previous`, pacing); verify MSW tests assert order and parent parameters
 
 ## 6. Wizard UI (`src/app`)
 
 - [x] 6.1 Add `Discovery` (source lists with cheap task counts via `SourceReader.countTasks`, two lists at a time, per-list read errors with retry; full task reads only for selected lists in `load()`), `composition.ts` wiring the Microsoft adapters, and `wizard/useStore.ts` (`useSyncExternalStore`); verify engine tests for discovery (`discovery.test.ts`) and the hook through the list-selection component tests
-- [ ] 6.8 Surface the HTTP clients' retry/wait observer (`onWait`) in the UI: a "Microsoft asks us to wait…" / "Google asks us to wait…" notice during list counting, export and migration (spec: microsoft-todo-source "Throttled by the server"); wire the Google adapters in `composition.ts` (`authOnly(google)`, token to the Tasks HTTP client only); verify component tests with a fake wait event and a composition test
+- [x] 6.8 Surface the HTTP clients' retry/wait observer (`onWait`) in the UI: a "Microsoft asks us to wait…" / "Google asks us to wait…" notice during list counting, export and migration (spec: microsoft-todo-source "Throttled by the server"); wire the Google adapters in `composition.ts` (`authOnly(google)`, token to the Tasks HTTP client only); verify component tests with a fake wait event and a composition test
 - [x] 6.2 Connect Microsoft step (account chip, disconnect, error alerts) — delivered by `redesign-start-and-destination` as the start page (connect, sign-in errors) and the account bar on the lists screen; verify `StartPage.test.tsx`, `useMicrosoftSignIn.test.ts` and the disconnect tests in `ChooseLists.test.tsx` / `Wizard.test.tsx`
 - [x] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
-- [ ] 6.4 Connect Google step (first of the Google steps after "Continue to Google Tasks"; replaces the `ConnectGoogle` placeholder); verify component tests with a fake `AuthProvider`
-- [ ] 6.5 Review step (per-list target, conflicts with merge/new choice, loss totals, subtask and metadata options, estimated requests); verify the start button is the only path to the first write
-- [ ] 6.6 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake session snapshots
-- [ ] 6.7 Report step (created/skipped/failed/losses, retry failed, download JSON, forget previous migrations); verify the download makes no network request
+- [x] 6.4 Connect Google step (first of the Google steps after "Continue to Google Tasks"; replaces the `ConnectGoogle` placeholder); verify component tests with a fake `AuthProvider`
+- [x] 6.5 Review step (per-list target, conflicts with merge/new choice, loss totals, subtask and metadata options, estimated requests); verify the start button is the only path to the first write
+- [x] 6.6 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake session snapshots
+- [x] 6.7 Report step (created/skipped/failed/losses, retry failed, download JSON, forget previous migrations); verify the download makes no network request
 
 ## 7. Docs and integration
 
 - [ ] 7.1 Write `docs/self-hosting.md` (Azure SPA registration, Google OAuth client, JS origins, env vars); verify by following it on a clean fork
-- [ ] 7.2 Update README (feature list, mapping table, privacy section); verify links work
+- [x] 7.2 Update README (feature list, mapping table, privacy section); verify links work
 - [ ] 7.3 Manual end-to-end run with a personal Microsoft account and a test Google account (≥ 3 lists, checklist items, recurring, completed, HTML body); record results in the PR description
 
 ## Workflow follow-up

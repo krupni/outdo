@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Separator } from '@/components/ui/separator'
+import type { SourceList } from '@/core/domain'
 import type { DiscoveredList, Discovery } from '@/core/engine'
 import type { Account, SourceReader } from '@/core/ports'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,7 @@ import { DESTINATIONS, type DestinationId, isFileFormat } from '../../destinatio
 import { ExportStatus } from '../../export/ExportStatus'
 import { useExport } from '../../export/useExport'
 import { strings } from '../../strings'
+import { WaitBanner } from '../../WaitBanner'
 import { useStore } from '../useStore'
 
 const t = strings.chooseLists
@@ -45,7 +47,8 @@ interface ChooseListsProps {
   onDestinationChange: (destination: DestinationId) => void
   /** Whether Google Tasks can be chosen in this build. */
   googleAvailable: boolean
-  onContinueToGoogle: () => void
+  /** Opens the Google steps with the selected lists. */
+  onContinueToGoogle: (lists: SourceList[]) => void
   onDisconnect: () => void
   onReconnect: () => void
   headingRef?: RefObject<HTMLHeadingElement | null>
@@ -99,7 +102,7 @@ export function ChooseLists(props: ChooseListsProps) {
         includeCompleted: selection.includeCompleted,
       })
     } else {
-      props.onContinueToGoogle()
+      props.onContinueToGoogle(selected.map((entry) => entry.list))
     }
   }
 
@@ -124,6 +127,7 @@ export function ChooseLists(props: ChooseListsProps) {
         >
           {c.title}
         </h1>
+        <WaitBanner />
       </div>
 
       <section aria-labelledby="lists-title" className="flex flex-col gap-3">

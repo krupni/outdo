@@ -30,3 +30,37 @@ export class FakeMicrosoftAuth implements AuthProvider {
     this.account = undefined
   }
 }
+
+/** Google sign-in without GIS, for UI tests; `prepare` can be held or failed. */
+export class FakeGoogleAuth implements AuthProvider {
+  readonly provider = 'google' as const
+  account: Account | undefined
+  failWith: AuthFailureReason | undefined
+  prepareCalls = 0
+  prepareResult: Promise<void> = Promise.resolve()
+  signOuts = 0
+  /** Account the next sign-in picks (default: the same test account). */
+  nextAccount: Account = { id: 'g-sub-1', label: 'anna.g@example.com' }
+
+  currentAccount() {
+    return this.account
+  }
+
+  prepare() {
+    this.prepareCalls++
+    return this.prepareResult
+  }
+
+  async signIn() {
+    if (this.failWith) {
+      throw new ProviderError('auth', 'failed', { provider: 'google', reason: this.failWith })
+    }
+    this.account = { ...this.nextAccount }
+    return this.account
+  }
+
+  async signOut() {
+    this.signOuts++
+    this.account = undefined
+  }
+}

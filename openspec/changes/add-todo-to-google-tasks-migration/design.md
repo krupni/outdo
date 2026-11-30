@@ -34,12 +34,15 @@ in proposal.md; behavior is in the four spec deltas.
 | Microsoft Graph | Linked resources fallback | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/linkedResources` | `Tasks.Read` |
 | Microsoft Graph | Attachment names | `GET /v1.0/me/todo/lists/{listId}/tasks/{taskId}/attachments?$select=name` (only when `hasAttachments`) | `Tasks.Read` |
 | Google identity | Token client script | `https://accounts.google.com/gsi/client` | — |
-| Google identity | Token popup and revoke | `https://accounts.google.com/o/oauth2/*` | `https://www.googleapis.com/auth/tasks` |
+| Google identity | Token popup | `https://accounts.google.com/gsi/*`, `https://accounts.google.com/o/oauth2/*` | `openid`, `email`, `https://www.googleapis.com/auth/tasks` |
+| Google identity | Revoke on Disconnect (GIS `revoke()`, checked in its source) | `POST https://oauth2.googleapis.com/revoke` | — |
+| Google identity | Account email and stable id (`sub`), once after sign-in | `GET https://openidconnect.googleapis.com/v1/userinfo` | `openid`, `email` |
 | Google Tasks | List/create task lists | `GET/POST https://tasks.googleapis.com/tasks/v1/users/@me/lists` | `https://www.googleapis.com/auth/tasks` |
 | Google Tasks | Create task / subtask | `POST https://tasks.googleapis.com/tasks/v1/lists/{tasklist}/tasks?parent=&previous=` | same |
 
 CSP additions: `connect-src` → `login.microsoftonline.com`,
-`graph.microsoft.com`, `accounts.google.com`, `tasks.googleapis.com`;
+`graph.microsoft.com`, `accounts.google.com`, `oauth2.googleapis.com`,
+`openidconnect.googleapis.com`, `tasks.googleapis.com`;
 `script-src` and `frame-src` → `accounts.google.com`; `frame-src` →
 `login.microsoftonline.com` (MSAL silent iframe).
 
@@ -73,6 +76,22 @@ UI calls `requestAccessToken({ prompt: "" })` to continue.
 
 *Cost*: loading Google's script from `accounts.google.com` — the one
 third-party script, explicitly allowed by `client-only-runtime`.
+
+**Loading the script** (implementation note): the first page load must
+make same-origin requests only (spec: client-only-runtime), but a popup must
+open right on the user's click. `AuthProvider` therefore has an optional
+`prepare()`, which loads GIS; the Connect Google step calls it when it
+opens and enables its button once the script is ready.
+
+**Account identity** (decided during implementation): the token model
+returns no ID token, but the UI must show the Google email and operation
+keys need a stable Google account id. The token client also asks for the
+non-sensitive `openid email` scopes, and right after sign-in the adapter
+reads `GET https://openidconnect.googleapis.com/v1/userinfo` once, keeping
+`sub` (account id) and `email` (label) in memory. *Alternatives*: Sign In
+With Google for an ID token (no new origin, but two separate prompts), or
+no identity (no email, and resume could not tell two Google accounts
+apart). Both rejected; the cost is one more Google origin in `connect-src`.
 
 ### Code placement (ports and adapters)
 
@@ -234,6 +253,11 @@ Feature ships behind the wizard; no data migration of our own. Rollback is a
 revert; users' already-migrated Google data is untouched.
 
 ## Open Questions
+
+- Changing a review option or a conflict choice calls `session.load()`
+  again, which re-reads the selected lists from Graph. Re-planning from the
+  tasks already read would be enough (`plan()` is pure); a small engine API
+  follow-up, no behavior change.
 
 - Exact wording and icon set for lossy-conversion messages (copy work, does
   not affect behavior).

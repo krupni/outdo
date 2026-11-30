@@ -208,6 +208,20 @@ export class MemoryJournalStore implements JournalStore {
   }
 }
 
+/** JournalStore in a Map; exposes the entries for assertions. */
+export class FakeJournal implements JournalStore {
+  readonly entries = new Map<string, string>()
+  get(key: string): string | undefined {
+    return this.entries.get(key)
+  }
+  set(key: string, targetId: string): void {
+    this.entries.set(key, targetId)
+  }
+  clear(): void {
+    this.entries.clear()
+  }
+}
+
 export class FakeClock implements Clock {
   private ms: number
   constructor(ms = Date.parse('2026-03-01T10:00:00Z')) {

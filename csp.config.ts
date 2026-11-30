@@ -21,13 +21,23 @@ export const allowedOrigins: Record<FetchDirective, readonly string[]> = {
     'https://login.microsoftonline.com',
     // Microsoft Graph To Do API (read-only).
     'https://graph.microsoft.com',
+    // Google Identity Services: token popup and revoke (add-todo-to-google-tasks-migration).
+    'https://accounts.google.com',
+    // Google token revocation on Disconnect: GIS revoke() POSTs here.
+    'https://oauth2.googleapis.com',
+    // Google account email and id, read once after sign-in (OpenID userinfo).
+    'https://openidconnect.googleapis.com',
+    // Google Tasks API: create lists and tasks.
+    'https://tasks.googleapis.com',
   ],
-  'script-src': [],
+  // Google Identity Services script, loaded only when the user opens the Google step.
+  'script-src': ['https://accounts.google.com'],
   'style-src': [],
   'img-src': [],
   'font-src': [],
   // MSAL silent token renewal falls back to a hidden iframe on the sign-in origin.
-  'frame-src': ['https://login.microsoftonline.com'],
+  // Google Identity Services uses frames on its own origin.
+  'frame-src': ['https://login.microsoftonline.com', 'https://accounts.google.com'],
 }
 
 /**
