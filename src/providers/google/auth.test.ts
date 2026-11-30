@@ -110,6 +110,28 @@ describe('GoogleAuth (task 5.1)', () => {
     await first
   })
 
+  it('stops treating a popup Google never answered as open after two minutes', async () => {
+    const { auth, gis, now } = setup()
+    const silent = { ...gis, initTokenClient: () => ({ requestAccessToken: () => {} }) }
+    Object.assign(gis, { initTokenClient: silent.initTokenClient })
+    void auth.signIn() // never settles
+    await Promise.resolve()
+    expect(reason(await auth.signIn().catch((e: unknown) => e))).toBe('busy')
+    now.t += 120_000
+    // The next attempt is allowed again (it opens a new popup).
+    const again = auth.signIn()
+    await Promise.resolve()
+    expect(
+      await Promise.race([
+        again.then(
+          () => 'settled',
+          () => 'settled',
+        ),
+        Promise.resolve('open'),
+      ]),
+    ).toBe('open')
+  })
+
   it('asks for a reconnect when the token expires, then reconnects without the chooser (spec: token expired)', async () => {
     const { auth, gis, now } = setup()
     await auth.signIn()

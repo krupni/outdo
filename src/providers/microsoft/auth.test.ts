@@ -29,7 +29,19 @@ class FakeMsal implements MsalClient {
   silentResult: () => Promise<AuthenticationResult> = async () =>
     ({ account, accessToken: 'TOKEN-123' }) as AuthenticationResult
 
-  loginPopup = () => this.loginResult()
+  /** MSAL's "interaction in progress" flag left over from an interrupted sign-in. */
+  staleInteraction = false
+  redirectChecks = 0
+
+  loginPopup = () =>
+    this.staleInteraction
+      ? Promise.reject(new BrowserAuthError('interaction_in_progress', ''))
+      : this.loginResult()
+  handleRedirectPromise = async () => {
+    this.redirectChecks++
+    this.staleInteraction = false
+    return null
+  }
   acquireTokenSilent = () => this.silentResult()
   getActiveAccount = () => this.active
   setActiveAccount = (next: AccountInfo | null) => {
@@ -144,5 +156,26 @@ describe('toProviderError (task 4.5)', () => {
   it('never copies MSAL text into the message', () => {
     const error = toProviderError(server('access_denied', '65004'))
     expect(error.message).not.toContain('AADSTS')
+  })
+
+  it('clears a stale "interaction in progress" flag and signs in (stale sign-in)', async () => {
+    const msal = new FakeMsal()
+    msal.staleInteraction = true
+    const auth = new MicrosoftAuth(msal)
+    await expect(auth.signIn()).resolves.toMatchObject({ label: 'anna@outlook.com' })
+    expect(msal.redirectChecks).toBe(1)
+  })
+
+  it('still reports busy while its own popup is open', async () => {
+    const msal = new FakeMsal()
+    let finish: (r: AuthenticationResult) => void = () => {}
+    msal.loginResult = () => new Promise((resolve) => (finish = resolve))
+    const auth = new MicrosoftAuth(msal)
+    const first = auth.signIn()
+    const second = await rejection(auth.signIn())
+    expect(second.reason).toBe('busy')
+    expect(msal.redirectChecks).toBe(0)
+    finish({ account, accessToken: 'x' } as AuthenticationResult)
+    await first
   })
 })

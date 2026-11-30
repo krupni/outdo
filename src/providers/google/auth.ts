@@ -21,6 +21,9 @@ export const GOOGLE_SCOPES = ['openid', 'email', GOOGLE_TASKS_SCOPE] as const
 export const GIS_SCRIPT_URL = 'https://accounts.google.com/gsi/client'
 export const GOOGLE_USERINFO_BASE_URL = 'https://openidconnect.googleapis.com/v1'
 
+/** After this long without an answer from Google, an open popup is treated as gone. */
+const STALE_POPUP_MS = 120_000
+
 /** Disconnect does not wait longer than this for Google to confirm the revoke. */
 const REVOKE_TIMEOUT_MS = 5000
 
@@ -72,6 +75,7 @@ export class GoogleAuth implements AuthProvider, TokenSource {
   private token: { value: string; expiresAt: number } | undefined
   private account: Account | undefined
   private pending = false
+  private pendingSince = 0
 
   constructor(options: GoogleAuthOptions) {
     this.options = options
@@ -92,8 +96,13 @@ export class GoogleAuth implements AuthProvider, TokenSource {
 
   /** Popup sign-in; also the reconnect after the token expired. */
   async signIn(): Promise<Account> {
-    if (this.pending) throw failure('busy', 'Google sign-in already open')
+    // A popup Google never reported back on (closed while the page slept)
+    // must not block sign-in forever.
+    if (this.pending && this.now() - this.pendingSince < STALE_POPUP_MS) {
+      throw failure('busy', 'Google sign-in already open')
+    }
     this.pending = true
+    this.pendingSince = this.now()
     try {
       await this.prepare()
       const response = await this.requestToken()

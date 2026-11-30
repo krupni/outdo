@@ -1,5 +1,6 @@
 import {
   type AccountInfo,
+  BrowserAuthError,
   BrowserCacheLocation,
   type IPublicClientApplication,
   PublicClientApplication,
@@ -32,7 +33,26 @@ export type MsalClient = Pick<
   | 'setActiveAccount'
   | 'getAllAccounts'
   | 'clearCache'
+  | 'handleRedirectPromise'
 >
+
+/**
+ * MSAL keeps an "interaction in progress" flag in sessionStorage. A sign-in
+ * that was interrupted (reload or crash while the popup was open) leaves it
+ * behind, and every later sign-in in this tab fails with
+ * `interaction_in_progress`. `handleRedirectPromise()` without a redirect
+ * response clears it.
+ */
+async function clearStaleInteraction(msal: MsalClient): Promise<void> {
+  try {
+    await msal.handleRedirectPromise()
+  } catch {
+    // Nothing to recover; the next sign-in reports its own error.
+  }
+}
+
+const isInteractionInProgress = (error: unknown) =>
+  error instanceof BrowserAuthError && error.errorCode === 'interaction_in_progress'
 
 function toAccount(info: AccountInfo): Account {
   return { id: info.homeAccountId, label: info.username || info.name || 'Microsoft account' }
@@ -41,6 +61,7 @@ function toAccount(info: AccountInfo): Account {
 export class MicrosoftAuth implements AuthProvider, TokenSource {
   readonly provider = 'microsoft' as const
   private readonly msal: MsalClient
+  private pending = false
 
   constructor(msal: MsalClient) {
     this.msal = msal
@@ -57,11 +78,16 @@ export class MicrosoftAuth implements AuthProvider, TokenSource {
   }
 
   async signIn(): Promise<Account> {
-    try {
-      const result = await this.msal.loginPopup({
-        scopes: [...MICROSOFT_SCOPES],
-        prompt: 'select_account',
+    // Only OutDo's own open popup counts as "busy"; MSAL's flag can be stale.
+    if (this.pending) {
+      throw new ProviderError('auth', 'Microsoft sign-in already open', {
+        provider: 'microsoft',
+        reason: 'busy',
       })
+    }
+    this.pending = true
+    try {
+      const result = await this.popup()
       if (!result.account)
         throw new ProviderError('auth', 'No account returned', {
           provider: 'microsoft',
@@ -71,6 +97,20 @@ export class MicrosoftAuth implements AuthProvider, TokenSource {
       return toAccount(result.account)
     } catch (error) {
       throw toProviderError(error)
+    } finally {
+      this.pending = false
+    }
+  }
+
+  /** Opens the popup; clears a stale MSAL interaction flag once and retries. */
+  private async popup() {
+    const request = { scopes: [...MICROSOFT_SCOPES], prompt: 'select_account' }
+    try {
+      return await this.msal.loginPopup(request)
+    } catch (error) {
+      if (!isInteractionInProgress(error)) throw error
+      await clearStaleInteraction(this.msal)
+      return this.msal.loginPopup(request)
     }
   }
 
@@ -115,5 +155,7 @@ export async function createMicrosoftAuth(config: MicrosoftAuthConfig): Promise<
     cache: { cacheLocation: BrowserCacheLocation.SessionStorage },
   })
   await msal.initialize()
+  // A sign-in interrupted earlier in this tab must not block the next one.
+  await clearStaleInteraction(msal)
   return new MicrosoftAuth(msal)
 }
