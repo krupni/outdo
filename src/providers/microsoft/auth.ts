@@ -40,8 +40,8 @@ export type MsalClient = Pick<
  * MSAL keeps an "interaction in progress" flag in sessionStorage. A sign-in
  * that was interrupted (reload or crash while the popup was open) leaves it
  * behind, and every later sign-in in this tab fails with
- * `interaction_in_progress`. `handleRedirectPromise()` without a redirect
- * response clears it.
+ * `interaction_in_progress`. On startup, `handleRedirectPromise()` without a
+ * redirect response clears it (MSAL memoizes the call, so it only helps once).
  */
 async function clearStaleInteraction(msal: MsalClient): Promise<void> {
   try {
@@ -102,15 +102,18 @@ export class MicrosoftAuth implements AuthProvider, TokenSource {
     }
   }
 
-  /** Opens the popup; clears a stale MSAL interaction flag once and retries. */
+  /**
+   * Opens the popup. If MSAL still reports an interaction in progress while
+   * OutDo has none of its own open, the flag is stale: retry once with
+   * MSAL's `overrideInteractionInProgress`, which clears it.
+   */
   private async popup() {
     const request = { scopes: [...MICROSOFT_SCOPES], prompt: 'select_account' }
     try {
       return await this.msal.loginPopup(request)
     } catch (error) {
       if (!isInteractionInProgress(error)) throw error
-      await clearStaleInteraction(this.msal)
-      return this.msal.loginPopup(request)
+      return this.msal.loginPopup({ ...request, overrideInteractionInProgress: true })
     }
   }
 

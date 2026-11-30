@@ -33,13 +33,21 @@ class FakeMsal implements MsalClient {
   staleInteraction = false
   redirectChecks = 0
 
-  loginPopup = () =>
-    this.staleInteraction
+  overrides = 0
+
+  loginPopup = (request?: { overrideInteractionInProgress?: boolean }) => {
+    if (request?.overrideInteractionInProgress) {
+      this.overrides++
+      this.staleInteraction = false
+    }
+    return this.staleInteraction
       ? Promise.reject(new BrowserAuthError('interaction_in_progress', ''))
       : this.loginResult()
+  }
+  /** Like MSAL: memoized, so only the first call can clear anything. */
   handleRedirectPromise = async () => {
     this.redirectChecks++
-    this.staleInteraction = false
+    if (this.redirectChecks === 1) this.staleInteraction = false
     return null
   }
   acquireTokenSilent = () => this.silentResult()
@@ -163,7 +171,7 @@ describe('toProviderError (task 4.5)', () => {
     msal.staleInteraction = true
     const auth = new MicrosoftAuth(msal)
     await expect(auth.signIn()).resolves.toMatchObject({ label: 'anna@outlook.com' })
-    expect(msal.redirectChecks).toBe(1)
+    expect(msal.overrides).toBe(1)
   })
 
   it('still reports busy while its own popup is open', async () => {
@@ -174,7 +182,7 @@ describe('toProviderError (task 4.5)', () => {
     const first = auth.signIn()
     const second = await rejection(auth.signIn())
     expect(second.reason).toBe('busy')
-    expect(msal.redirectChecks).toBe(0)
+    expect(msal.overrides).toBe(0)
     finish({ account, accessToken: 'x' } as AuthenticationResult)
     await first
   })

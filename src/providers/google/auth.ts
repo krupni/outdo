@@ -76,6 +76,8 @@ export class GoogleAuth implements AuthProvider, TokenSource {
   private account: Account | undefined
   private pending = false
   private pendingSince = 0
+  /** Only the latest attempt may sign in; an older one answering late is discarded. */
+  private attempt = 0
 
   constructor(options: GoogleAuthOptions) {
     this.options = options
@@ -103,12 +105,19 @@ export class GoogleAuth implements AuthProvider, TokenSource {
     }
     this.pending = true
     this.pendingSince = this.now()
+    const attempt = ++this.attempt
+    const superseded = () => attempt !== this.attempt
     try {
       await this.prepare()
       const response = await this.requestToken()
       const value = response.access_token
       if (!value) throw failure('unknown', 'Google returned no access token')
       const gis = this.gis as GisOAuth2
+      if (superseded()) {
+        // A newer sign-in started meanwhile: this late answer must not take over.
+        gis.revoke(value)
+        throw failure('cancelled', 'Superseded Google sign-in')
+      }
       if (!gis.hasGrantedAllScopes(response, GOOGLE_TASKS_SCOPE)) {
         gis.revoke(value)
         throw failure('consentDeclined', 'Google Tasks access was not granted')
@@ -124,11 +133,15 @@ export class GoogleAuth implements AuthProvider, TokenSource {
         gis.revoke(value)
         throw failure('unknown', 'Unexpected Google userinfo response')
       }
+      if (superseded()) {
+        gis.revoke(value)
+        throw failure('cancelled', 'Superseded Google sign-in')
+      }
       this.token = { value, expiresAt: this.now() + seconds(response.expires_in) * 1000 }
       this.account = { id: info.output.sub, label: info.output.email ?? 'Google account' }
       return this.account
     } finally {
-      this.pending = false
+      if (!superseded()) this.pending = false
     }
   }
 

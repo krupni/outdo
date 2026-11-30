@@ -110,26 +110,28 @@ describe('GoogleAuth (task 5.1)', () => {
     await first
   })
 
-  it('stops treating a popup Google never answered as open after two minutes', async () => {
+  it('lets a new sign-in start after two minutes, and a late answer from the old popup cannot take over', async () => {
     const { auth, gis, now } = setup()
-    const silent = { ...gis, initTokenClient: () => ({ requestAccessToken: () => {} }) }
-    Object.assign(gis, { initTokenClient: silent.initTokenClient })
-    void auth.signIn() // never settles
-    await Promise.resolve()
+    // Hold every popup until the test answers it.
+    const answers: ((r: GisTokenResponse) => void)[] = []
+    gis.initTokenClient = (config) => ({
+      requestAccessToken: () => void answers.push(config.callback),
+    })
+    const first = auth.signIn().catch((e: unknown) => e)
+    await vi.waitFor(() => expect(answers).toHaveLength(1))
     expect(reason(await auth.signIn().catch((e: unknown) => e))).toBe('busy')
+
     now.t += 120_000
-    // The next attempt is allowed again (it opens a new popup).
-    const again = auth.signIn()
-    await Promise.resolve()
-    expect(
-      await Promise.race([
-        again.then(
-          () => 'settled',
-          () => 'settled',
-        ),
-        Promise.resolve('open'),
-      ]),
-    ).toBe('open')
+    const second = auth.signIn()
+    await vi.waitFor(() => expect(answers).toHaveLength(2))
+    answers[1]?.({ access_token: 'NEW', expires_in: 3599, scope: GOOGLE_SCOPES.join(' ') })
+    await expect(second).resolves.toEqual({ id: '1092', label: 'anna@example.com' })
+
+    // The old popup answers late, as a different account would.
+    answers[0]?.({ access_token: 'OLD', expires_in: 3599, scope: GOOGLE_SCOPES.join(' ') })
+    expect(await first).toMatchObject({ kind: 'auth', reason: 'cancelled' })
+    expect(gis.revoked).toContain('OLD')
+    await expect(auth.getAccessToken()).resolves.toBe('NEW')
   })
 
   it('asks for a reconnect when the token expires, then reconnects without the chooser (spec: token expired)', async () => {
