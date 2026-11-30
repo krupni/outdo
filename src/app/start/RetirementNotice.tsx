@@ -16,7 +16,7 @@ export function daysLeft(now: Date, isoDate: string = t.date): number {
 export function RetirementNotice({ now = new Date() }: { now?: Date }) {
   const days = daysLeft(now)
   return (
-    <p className="border-primary/30 bg-background/80 text-foreground flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border px-4 py-1.5 text-sm shadow-sm backdrop-blur">
+    <p className="border-primary/30 bg-background/80 text-foreground inline-flex w-fit max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border px-4 py-1.5 text-center text-sm shadow-sm backdrop-blur md:flex-nowrap md:rounded-full md:whitespace-nowrap">
       <CalendarClock aria-hidden className="text-primary size-4 shrink-0" />
       <span className="font-medium">{days > 0 ? t.notice(days) : t.retired}</span>
       <a

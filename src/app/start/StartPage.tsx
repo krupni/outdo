@@ -51,86 +51,88 @@ export function StartPage({
           <div className="bg-brand-soft absolute top-10 right-[-6rem] size-[26rem] rounded-full blur-3xl" />
           <div className="from-background absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t to-transparent" />
         </div>
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
-          <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+        <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:py-16">
+          <div className="flex justify-center">
             <RetirementNotice {...(now ? { now } : {})} />
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-4xl font-semibold tracking-tight text-balance outline-none sm:text-5xl lg:text-6xl"
-            >
-              {t.headline}
-            </h1>
-            <p className="text-muted-foreground max-w-2xl text-lg text-pretty">{t.lead}</p>
-
-            {auth ? (
-              <div className="flex flex-col items-center gap-3 lg:items-start">
-                <Button
-                  size="lg"
-                  className="shadow-primary/25 h-12 px-6 text-base shadow-lg"
-                  disabled={signIn.busy}
-                  onClick={() => void signIn.connect()}
-                >
-                  {signIn.busy ? strings.microsoft.connecting : strings.microsoft.connect}
-                  {!signIn.busy && <ArrowRight aria-hidden className="size-4" />}
-                </Button>
-                <p className="text-muted-foreground text-sm text-balance">
-                  <LockKeyhole aria-hidden className="mr-1.5 inline size-3.5 align-[-2px]" />
-                  {t.readOnly}
-                </p>
-              </div>
-            ) : (
-              <Alert className="max-w-md text-left">
-                <AlertDescription>{strings.microsoft.notConfigured}</AlertDescription>
-              </Alert>
-            )}
-            {signIn.error && (
-              <Alert variant="destructive" className="max-w-md text-left">
-                <AlertDescription>{strings.authErrors[signIn.error]}</AlertDescription>
-              </Alert>
-            )}
-            <p className="text-primary text-xs font-medium tracking-wide">{t.eyebrow}</p>
           </div>
-          <MigrationIllustration className="mx-auto w-full max-w-md lg:max-w-none" />
+          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+            <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-4xl font-semibold tracking-tight text-balance outline-none sm:text-5xl"
+              >
+                {t.headline}
+              </h1>
+              <p className="text-muted-foreground max-w-xl text-lg text-pretty">{t.lead}</p>
+
+              {auth ? (
+                <div className="flex flex-col items-center gap-3 lg:items-start">
+                  <Button
+                    size="lg"
+                    className="shadow-primary/25 h-12 px-6 text-base shadow-lg"
+                    disabled={signIn.busy}
+                    onClick={() => void signIn.connect()}
+                  >
+                    {signIn.busy ? strings.microsoft.connecting : strings.microsoft.connect}
+                    {!signIn.busy && <ArrowRight aria-hidden className="size-4" />}
+                  </Button>
+                  <p className="text-muted-foreground text-sm text-balance">
+                    <LockKeyhole aria-hidden className="mr-1.5 inline size-3.5 align-[-2px]" />
+                    {t.readOnly}
+                  </p>
+                </div>
+              ) : (
+                <Alert className="max-w-md text-left">
+                  <AlertDescription>{strings.microsoft.notConfigured}</AlertDescription>
+                </Alert>
+              )}
+              {signIn.error && (
+                <Alert variant="destructive" className="max-w-md text-left">
+                  <AlertDescription>{strings.authErrors[signIn.error]}</AlertDescription>
+                </Alert>
+              )}
+              <p className="text-primary text-xs font-medium tracking-wide">{t.eyebrow}</p>
+            </div>
+            <MigrationIllustration className="mx-auto w-full max-w-md" />
+          </div>
         </div>
       </section>
 
-      <section
-        aria-labelledby="preview-title"
-        className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pt-16"
-      >
-        <SectionHeading id="preview-title" title={t.previewTitle}>
-          {t.previewLead}
-        </SectionHeading>
-        <AppPreview className="w-full max-w-2xl" />
-      </section>
-
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-4 py-16">
-        <section aria-labelledby="destinations-title" className="flex flex-col gap-6">
-          <SectionHeading id="destinations-title" title={t.destinationsTitle}>
-            {t.destinationsLead}
-          </SectionHeading>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {DESTINATIONS.map(({ id, icon: Icon, name, hint }) => {
-              const unavailable = id === 'google' && !googleAvailable
-              return (
-                <li key={id} className="bg-card flex gap-3 rounded-xl border p-4">
-                  <span className="bg-brand-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-lg border">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <span className="flex flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2 font-medium">
-                      {name}
-                      {unavailable && (
-                        <Badge variant="secondary">{strings.destinations.google.unavailable}</Badge>
-                      )}
+        <section
+          aria-labelledby="destinations-title"
+          className="bg-muted/30 grid items-center gap-10 rounded-3xl border p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr]"
+        >
+          <div className="flex flex-col gap-6">
+            <SectionHeading id="destinations-title" title={t.destinationsTitle}>
+              {t.destinationsLead}
+            </SectionHeading>
+            <ul className="flex flex-col gap-4">
+              {DESTINATIONS.map(({ id, icon: Icon, name, hint }) => {
+                const unavailable = id === 'google' && !googleAvailable
+                return (
+                  <li key={id} className="flex gap-3">
+                    <span className="bg-background text-primary flex size-9 shrink-0 items-center justify-center rounded-lg border">
+                      <Icon aria-hidden className="size-4.5" />
                     </span>
-                    <span className="text-muted-foreground text-sm">{hint}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
+                    <span className="flex flex-col gap-0.5">
+                      <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                        {name}
+                        {unavailable && (
+                          <Badge variant="secondary">
+                            {strings.destinations.google.unavailable}
+                          </Badge>
+                        )}
+                      </span>
+                      <span className="text-muted-foreground text-sm">{hint}</span>
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+          <AppPreview className="w-full" />
         </section>
 
         <section aria-labelledby="trust-title" className="flex flex-col gap-6">

@@ -1,14 +1,18 @@
 import { useReducedMotion } from './useReducedMotion'
 
 /** Rows of the to-do card and the destinations they fly to (decorative, spec: start-page). */
-const ROWS = [78, 118, 158, 198]
+const ROWS = [96, 140, 184, 228]
+/** Every destination Relist offers, with the row its task leaves from. */
 const TARGETS = [
-  { y: 62, label: 'Google Tasks' },
-  { y: 118, label: 'CSV' },
-  { y: 174, label: 'Markdown' },
-  { y: 230, label: 'iCalendar' },
+  { y: 44, row: 0, label: 'Google Tasks' },
+  { y: 92, row: 0, label: 'CSV' },
+  { y: 140, row: 1, label: 'JSON' },
+  { y: 188, row: 2, label: 'Markdown' },
+  { y: 236, row: 3, label: 'iCalendar' },
+  { y: 284, row: 3, label: 'Todoist' },
 ]
 
+const rowY = (row: number) => ROWS[row] ?? ROWS[0] ?? 0
 const path = (fromY: number, toY: number) => `M 196 ${fromY} C 250 ${fromY}, 236 ${toY}, 290 ${toY}`
 
 /**
@@ -20,17 +24,17 @@ export function MigrationIllustration({ className }: { className?: string }) {
   const still = useReducedMotion()
   return (
     <svg
-      viewBox="0 0 440 300"
+      viewBox="0 0 440 320"
       aria-hidden
       focusable="false"
       data-testid="migration-illustration"
       className={className}
     >
       {/* paths */}
-      {ROWS.map((y, i) => (
+      {TARGETS.map((target) => (
         <path
-          key={y}
-          d={path(y, TARGETS[i]?.y ?? y)}
+          key={target.label}
+          d={path(rowY(target.row), target.y)}
           className="stroke-primary/35 fill-none"
           strokeWidth="2"
           strokeDasharray="4 6"
@@ -38,8 +42,8 @@ export function MigrationIllustration({ className }: { className?: string }) {
       ))}
 
       {/* to-do card */}
-      <rect x="20" y="36" width="176" height="228" rx="18" className="fill-card stroke-border" />
-      <rect x="40" y="52" width="70" height="8" rx="4" className="fill-foreground/70" />
+      <rect x="20" y="52" width="176" height="224" rx="18" className="fill-card stroke-border" />
+      <rect x="40" y="68" width="70" height="8" rx="4" className="fill-foreground/70" />
       {ROWS.map((y, i) => (
         <g key={y}>
           <circle cx="50" cy={y} r="9" className="stroke-primary fill-none" strokeWidth="2.5" />
@@ -88,24 +92,24 @@ export function MigrationIllustration({ className }: { className?: string }) {
 
       {/* tasks on their way */}
       {!still &&
-        ROWS.map((y, i) => (
-          <circle key={y} r="7" opacity="0" className="fill-primary">
+        TARGETS.map((target, i) => (
+          <circle key={target.label} r="7" opacity="0" className="fill-primary">
             <animateMotion
-              dur="3.2s"
-              begin={`${i * 0.8}s`}
+              dur="3.3s"
+              begin={`${i * 0.55}s`}
               repeatCount="indefinite"
               keyPoints="0;1"
               keyTimes="0;1"
               calcMode="spline"
               keySplines="0.4 0 0.2 1"
-              path={path(y, TARGETS[i]?.y ?? y)}
+              path={path(rowY(target.row), target.y)}
             />
             <animate
               attributeName="opacity"
               values="0;1;1;0"
               keyTimes="0;0.15;0.85;1"
-              dur="3.2s"
-              begin={`${i * 0.8}s`}
+              dur="3.3s"
+              begin={`${i * 0.55}s`}
               repeatCount="indefinite"
             />
           </circle>

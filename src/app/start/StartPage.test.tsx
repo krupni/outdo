@@ -48,11 +48,13 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
   it('lists all six destinations, Google marked not available (spec: destinations listed up front)', () => {
     setup()
     const section = screen.getByRole('region', { name: t.destinationsTitle })
-    const items = within(section).getAllByRole('listitem')
+    // The list itself; the decorative preview next to it repeats the names.
+    const list = within(section).getByRole('list')
+    const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(6)
     for (const d of Object.values(strings.destinations)) {
-      expect(within(section).getByText(d.name)).toBeInTheDocument()
-      expect(within(section).getByText(d.hint)).toBeInTheDocument()
+      expect(within(list).getByText(d.name)).toBeInTheDocument()
+      expect(within(list).getByText(d.hint)).toBeInTheDocument()
     }
     expect(items[0]).toHaveTextContent(strings.destinations.google.unavailable)
   })

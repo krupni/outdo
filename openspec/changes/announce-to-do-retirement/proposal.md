@@ -24,7 +24,10 @@ say so. It also looks static: a text hero and lists of cards.
   "Where to?" screen** in a browser frame, a static Tailwind rendering that
   reuses the app's destination catalogue and copy. Both are decorative; animation stops with
   `prefers-reduced-motion`.
-- Softer brand-colored background shapes in the hero.
+- Softer brand-colored background shapes in the hero; the notice sits on its
+  own centred row above the hero, on one line from 768 px.
+- The destination list and the preview become **one section**: formats on
+  the left, the preview on the right, so they read as one block.
 
 Out of scope:
 

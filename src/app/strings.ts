@@ -71,10 +71,9 @@ export const strings = {
     headline: 'Microsoft To Do is closing. Take your tasks with you.',
     lead: "Your tasks won't move by themselves. Download them as CSV, JSON, Markdown, iCalendar or Todoist files — or copy them straight into Google Tasks. Everything happens in your browser.",
     readOnly: 'Read-only access. Relist never changes your tasks.',
-    previewTitle: 'One screen, one click',
-    previewLead: 'Pick your lists, pick where they go. The file is ready in seconds.',
     destinationsTitle: 'Where your tasks can go',
-    destinationsLead: 'Pick one after you connect. You can download as many formats as you like.',
+    destinationsLead:
+      'After you connect, pick your lists and one destination. Download as many formats as you like.',
     trustTitle: 'Private by design',
     trust: {
       browser: {
