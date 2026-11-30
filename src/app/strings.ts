@@ -20,6 +20,8 @@ export const strings = {
   privacyLink: 'Privacy',
   termsLink: 'Terms',
   footerNav: 'Site',
+  footerLicense: 'Free and open source under the MIT license.',
+  footerDisclaimer: 'Not affiliated with Microsoft or Google.',
   steps: {
     label: 'Google Tasks steps',
     connectGoogle: 'Connect Google',

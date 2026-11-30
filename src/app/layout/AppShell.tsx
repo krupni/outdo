@@ -5,6 +5,8 @@ import { strings } from '../strings'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { LogoMark } from './LogoMark'
 
+const FOOTER_LINK = 'text-muted-foreground hover:text-foreground underline-offset-4 hover:underline'
+
 /** Header, main area and footer. Each screen sets its own content width. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -21,34 +23,38 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="w-full flex-1">{children}</main>
 
-      <footer className="border-t">
-        <div className="text-muted-foreground mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-start gap-2">
-            <ShieldCheck aria-hidden className="text-primary mt-0.5 size-4 shrink-0" />
-            {strings.privacy}
-          </p>
-          <nav aria-label={strings.footerNav} className="flex shrink-0 gap-4">
-            <a
-              href={`${import.meta.env.BASE_URL}privacy.html`}
-              className="hover:text-foreground underline underline-offset-4"
-            >
+      <footer className="bg-muted/30 border-t">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex max-w-md flex-col gap-3">
+            <span className="flex items-center gap-2">
+              <LogoMark className="size-6" />
+              <span className="font-semibold tracking-tight">{strings.appName}</span>
+            </span>
+            <p className="text-muted-foreground flex items-start gap-2 text-sm">
+              <ShieldCheck aria-hidden className="text-primary mt-0.5 size-4 shrink-0" />
+              {strings.privacy}
+            </p>
+          </div>
+          <nav
+            aria-label={strings.footerNav}
+            className="flex flex-wrap gap-x-6 gap-y-2 text-sm sm:flex-col sm:items-end"
+          >
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} className={FOOTER_LINK}>
               {strings.privacyLink}
             </a>
-            <a
-              href={`${import.meta.env.BASE_URL}terms.html`}
-              className="hover:text-foreground underline underline-offset-4"
-            >
+            <a href={`${import.meta.env.BASE_URL}terms.html`} className={FOOTER_LINK}>
               {strings.termsLink}
             </a>
-            <a
-              href={SOURCE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-foreground underline underline-offset-4"
-            >
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
               {strings.sourceLink}
             </a>
           </nav>
+        </div>
+        <div className="border-t">
+          <div className="text-muted-foreground mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-4 text-xs sm:flex-row sm:justify-between">
+            <span>{strings.footerLicense}</span>
+            <span>{strings.footerDisclaimer}</span>
+          </div>
         </div>
       </footer>
     </div>
