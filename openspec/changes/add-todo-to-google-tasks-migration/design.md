@@ -118,7 +118,7 @@ JournalStore (providers/storage)   ───────────────
     (`TargetWriter`).
   - `storage/local-storage-journal.ts` (`JournalStore`).
 - **UI** `src/app/`: `composition.ts` wires adapters into a session;
-  `wizard/useMigration.ts` (`useSyncExternalStore`) and `wizard/steps/*`.
+  `wizard/useStore.ts` (`useSyncExternalStore`) and `wizard/steps/*`.
 
 Engine tests use in-memory fakes of every port; adapter tests use MSW with
 recorded, anonymized fixtures in `__fixtures__/`.

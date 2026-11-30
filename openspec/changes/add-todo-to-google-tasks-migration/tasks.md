@@ -43,10 +43,11 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 
 ## 6. Wizard UI (`src/app`)
 
-- [ ] 6.1 Add `Discovery` (source lists with cheap task counts via `SourceReader.countTasks`, two lists at a time, per-list read errors with retry; full task reads only for selected lists in `load()`), a retry/wait observer from the HTTP clients surfaced in the snapshot, `composition.ts` wiring real adapters, and `wizard/useStore.ts` (`useSyncExternalStore`); verify engine tests for discovery and a hook test with a fake session
-- [ ] 6.2 Connect Microsoft step (account chip, disconnect, error alerts); verify component tests with a fake `AuthProvider`
+- [x] 6.1 Add `Discovery` (source lists with cheap task counts via `SourceReader.countTasks`, two lists at a time, per-list read errors with retry; full task reads only for selected lists in `load()`), `composition.ts` wiring the Microsoft adapters, and `wizard/useStore.ts` (`useSyncExternalStore`); verify engine tests for discovery (`discovery.test.ts`) and the hook through the list-selection component tests
+- [ ] 6.8 Surface the HTTP clients' retry/wait observer (`onWait`) in the UI: a "Microsoft asks us to wait…" / "Google asks us to wait…" notice during list counting, export and migration (spec: microsoft-todo-source "Throttled by the server"); wire the Google adapters in `composition.ts` (`authOnly(google)`, token to the Tasks HTTP client only); verify component tests with a fake wait event and a composition test
+- [x] 6.2 Connect Microsoft step (account chip, disconnect, error alerts) — delivered by `redesign-start-and-destination` as the start page (connect, sign-in errors) and the account bar on the lists screen; verify `StartPage.test.tsx`, `useMicrosoftSignIn.test.ts` and the disconnect tests in `ChooseLists.test.tsx` / `Wizard.test.tsx`
 - [x] 6.3 Choose lists step (select all, per-list checkboxes with counts and badges, include-completed toggle); verify component tests
-- [ ] 6.4 Connect Google step; verify component tests with a fake `AuthProvider`
+- [ ] 6.4 Connect Google step (first of the Google steps after "Continue to Google Tasks"; replaces the `ConnectGoogle` placeholder); verify component tests with a fake `AuthProvider`
 - [ ] 6.5 Review step (per-list target, conflicts with merge/new choice, loss totals, subtask and metadata options, estimated requests); verify the start button is the only path to the first write
 - [ ] 6.6 Migrate step (progress bar, counters, current list, pause/resume/cancel, `beforeunload` warning, reauth prompt); verify component tests driven by fake session snapshots
 - [ ] 6.7 Report step (created/skipped/failed/losses, retry failed, download JSON, forget previous migrations); verify the download makes no network request
@@ -60,4 +61,4 @@ credentials; groups 4–5 need test Azure and Google OAuth clients.
 ## Workflow follow-up
 
 - Archive with `openspec archive add-todo-to-google-tasks-migration` after merge.
-- Propose follow-up changes: JSON backup export of Microsoft To Do, i18n (ru/en), Playwright e2e with mocked providers.
+- Propose follow-up changes: i18n (ru/en), Playwright e2e with mocked providers. (JSON backup export was done in `add-todo-export`.)
