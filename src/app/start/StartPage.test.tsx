@@ -91,4 +91,51 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
     expect(question).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(first.a)).toBeVisible()
   })
+
+  it('answers whether To Do is closing, with a link to Microsoft (spec: retirement FAQ)', async () => {
+    setup()
+    const faq = t.faq[0]
+    await userEvent.click(screen.getByRole('button', { name: faq.q }))
+    expect(screen.getByText(faq.a)).toBeVisible()
+    const links = screen.getAllByRole('link', { name: strings.retirement.link })
+    expect(links.every((l) => l.getAttribute('href') === strings.retirement.url)).toBe(true)
+    expect(links.length).toBeGreaterThanOrEqual(2) // notice + this answer
+  })
+
+  it('keeps the illustration and the preview away from screen readers, with no external assets', () => {
+    const { container } = render(
+      <StartPage auth={new FakeMicrosoftAuth()} googleAvailable onAccountChange={vi.fn()} />,
+    )
+    expect(screen.getAllByTestId('migration-illustration')[0]).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    expect(screen.getAllByTestId('app-preview')[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelectorAll('img, video, iframe')).toHaveLength(0)
+    expect(container.innerHTML).not.toMatch(
+      /(src|href)="https?:\/\/(?!support\.microsoft\.com)[^"]*\.(png|jpe?g|gif|svg|mp4)/,
+    )
+  })
+
+  it('does not animate when reduced motion is preferred (spec: reduced motion)', () => {
+    const original = window.matchMedia
+    window.matchMedia = vi.fn((query: string) => ({
+      ...original(query),
+      matches: query.includes('reduced-motion'),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as typeof window.matchMedia
+    try {
+      const { container } = render(
+        <StartPage auth={new FakeMicrosoftAuth()} googleAvailable onAccountChange={vi.fn()} />,
+      )
+      expect(container.querySelectorAll('animateMotion')).toHaveLength(0)
+    } finally {
+      window.matchMedia = original
+    }
+    const { container } = render(
+      <StartPage auth={new FakeMicrosoftAuth()} googleAvailable onAccountChange={vi.fn()} />,
+    )
+    expect(container.querySelectorAll('animateMotion').length).toBeGreaterThan(0)
+  })
 })

@@ -14,6 +14,9 @@ import { SOURCE_URL } from '../config'
 import { DESTINATIONS } from '../destinations'
 import { strings } from '../strings'
 import { useMicrosoftSignIn } from '../wizard/useMicrosoftSignIn'
+import { AppPreview } from './AppPreview'
+import { MigrationIllustration } from './MigrationIllustration'
+import { RetirementNotice } from './RetirementNotice'
 
 const t = strings.start
 
@@ -24,10 +27,18 @@ interface StartPageProps {
   googleAvailable: boolean
   onAccountChange: (account: Account) => void
   headingRef?: RefObject<HTMLHeadingElement | null>
+  /** Injected in tests (retirement countdown). */
+  now?: Date
 }
 
 /** What the visitor sees before connecting Microsoft (spec: start-page). */
-export function StartPage({ auth, googleAvailable, onAccountChange, headingRef }: StartPageProps) {
+export function StartPage({
+  auth,
+  googleAvailable,
+  onAccountChange,
+  headingRef,
+  now,
+}: StartPageProps) {
   const signIn = useMicrosoftSignIn(auth, (account) => {
     if (account) onAccountChange(account)
   })
@@ -35,50 +46,63 @@ export function StartPage({ auth, googleAvailable, onAccountChange, headingRef }
   return (
     <div className="flex flex-col">
       <section className="relative overflow-hidden border-b">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--brand-soft),transparent_70%)]"
-        />
-        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
-          <p className="text-primary bg-background/70 rounded-full border px-3 py-1 text-xs font-medium">
-            {t.eyebrow}
-          </p>
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-4xl font-semibold tracking-tight text-balance outline-none sm:text-5xl"
-          >
-            {t.headline}
-          </h1>
-          <p className="text-muted-foreground max-w-2xl text-lg text-pretty">{t.lead}</p>
-
-          {auth ? (
-            <div className="flex flex-col items-center gap-3">
-              <Button
-                size="lg"
-                className="h-12 px-6 text-base"
-                disabled={signIn.busy}
-                onClick={() => void signIn.connect()}
-              >
-                {signIn.busy ? strings.microsoft.connecting : strings.microsoft.connect}
-                {!signIn.busy && <ArrowRight aria-hidden className="size-4" />}
-              </Button>
-              <p className="text-muted-foreground text-sm text-balance">
-                <LockKeyhole aria-hidden className="mr-1.5 inline size-3.5 align-[-2px]" />
-                {t.readOnly}
-              </p>
-            </div>
-          ) : (
-            <Alert className="max-w-md text-left">
-              <AlertDescription>{strings.microsoft.notConfigured}</AlertDescription>
-            </Alert>
-          )}
-          {signIn.error && (
-            <Alert variant="destructive" className="max-w-md text-left">
-              <AlertDescription>{strings.authErrors[signIn.error]}</AlertDescription>
-            </Alert>
-          )}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="bg-primary/15 absolute -top-32 -left-24 size-[28rem] rounded-full blur-3xl" />
+          <div className="bg-brand-soft absolute top-10 right-[-6rem] size-[26rem] rounded-full blur-3xl" />
+          <div className="from-background absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t to-transparent" />
         </div>
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+            <RetirementNotice {...(now ? { now } : {})} />
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-4xl font-semibold tracking-tight text-balance outline-none sm:text-5xl lg:text-6xl"
+            >
+              {t.headline}
+            </h1>
+            <p className="text-muted-foreground max-w-2xl text-lg text-pretty">{t.lead}</p>
+
+            {auth ? (
+              <div className="flex flex-col items-center gap-3 lg:items-start">
+                <Button
+                  size="lg"
+                  className="shadow-primary/25 h-12 px-6 text-base shadow-lg"
+                  disabled={signIn.busy}
+                  onClick={() => void signIn.connect()}
+                >
+                  {signIn.busy ? strings.microsoft.connecting : strings.microsoft.connect}
+                  {!signIn.busy && <ArrowRight aria-hidden className="size-4" />}
+                </Button>
+                <p className="text-muted-foreground text-sm text-balance">
+                  <LockKeyhole aria-hidden className="mr-1.5 inline size-3.5 align-[-2px]" />
+                  {t.readOnly}
+                </p>
+              </div>
+            ) : (
+              <Alert className="max-w-md text-left">
+                <AlertDescription>{strings.microsoft.notConfigured}</AlertDescription>
+              </Alert>
+            )}
+            {signIn.error && (
+              <Alert variant="destructive" className="max-w-md text-left">
+                <AlertDescription>{strings.authErrors[signIn.error]}</AlertDescription>
+              </Alert>
+            )}
+            <p className="text-primary text-xs font-medium tracking-wide">{t.eyebrow}</p>
+          </div>
+          <MigrationIllustration className="mx-auto w-full max-w-md lg:max-w-none" />
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="preview-title"
+        className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 px-4 pt-16"
+      >
+        <SectionHeading id="preview-title" title={t.previewTitle}>
+          {t.previewLead}
+        </SectionHeading>
+        <AppPreview className="w-full max-w-2xl" />
       </section>
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-4 py-16">
@@ -146,10 +170,25 @@ export function StartPage({ auth, googleAvailable, onAccountChange, headingRef }
         <section aria-labelledby="faq-title" className="flex flex-col gap-6">
           <SectionHeading id="faq-title" title={t.faqTitle} />
           <Accordion type="multiple" className="rounded-xl border">
-            {t.faq.map(({ q, a }) => (
-              <AccordionItem key={q} value={q}>
-                <AccordionTrigger>{q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{a}</AccordionContent>
+            {t.faq.map((item) => (
+              <AccordionItem key={item.q} value={item.q}>
+                <AccordionTrigger>{item.q}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">
+                  {item.a}
+                  {'source' in item && (
+                    <>
+                      {' '}
+                      <a
+                        href={strings.retirement.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary font-medium underline-offset-4 hover:underline"
+                      >
+                        {strings.retirement.link}
+                      </a>
+                    </>
+                  )}
+                </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

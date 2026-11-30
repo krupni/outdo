@@ -4,6 +4,10 @@ Move your tasks from **Microsoft To Do** to **Google Tasks** — privately, in
 your browser. Or download them as a file: JSON, CSV, Markdown, iCalendar or
 Todoist CSV.
 
+> Microsoft retires the To Do apps on **30 June 2027** and does not move your
+> tasks automatically
+> ([Microsoft's announcement](https://support.microsoft.com/en-us/planner/to-do-to-planner)).
+
 > **Status:** early development. Export to files works; the Google Tasks
 > migration is implemented and being tested with real accounts. Planned and
 > in-flight work is in [`openspec/changes/`](openspec/changes/).

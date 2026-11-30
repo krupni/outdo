@@ -54,11 +54,22 @@ export const strings = {
       hint: "Todoist's import format, one file per list. Completed tasks are left out because Todoist cannot import them.",
     },
   },
+  retirement: {
+    /** Microsoft's announced retirement of the To Do apps (spec: start-page "Retirement notice"). */
+    date: '2027-06-30',
+    url: 'https://support.microsoft.com/en-us/planner/to-do-to-planner',
+    notice: (days: number) =>
+      `Microsoft To Do apps retire on 30 June 2027 — ${days} ${days === 1 ? 'day' : 'days'} left`,
+    retired: 'Microsoft To Do apps were retired on 30 June 2027',
+    link: "Microsoft's announcement",
+  },
   start: {
     eyebrow: 'Free · Open source · No sign-up',
-    headline: 'Take your Microsoft To Do tasks anywhere',
-    lead: 'Download your lists as CSV, JSON, Markdown, iCalendar or Todoist files — or move them straight into Google Tasks. Everything happens in your browser.',
+    headline: 'Microsoft To Do is closing. Take your tasks with you.',
+    lead: "Your tasks won't move by themselves. Download them as CSV, JSON, Markdown, iCalendar or Todoist files — or copy them straight into Google Tasks. Everything happens in your browser.",
     readOnly: 'Read-only access. Relist never changes your tasks.',
+    previewTitle: 'One screen, one click',
+    previewLead: 'Pick your lists, pick where they go. The file is ready in seconds.',
     destinationsTitle: 'Where your tasks can go',
     destinationsLead: 'Pick one after you connect. You can download as many formats as you like.',
     trustTitle: 'Private by design',
@@ -98,6 +109,16 @@ export const strings = {
     ],
     faqTitle: 'Questions',
     faq: [
+      {
+        q: 'Is Microsoft To Do really closing?',
+        a: 'Yes. Microsoft announced that the To Do apps on the web, Windows, Mac, iOS and Android retire on 30 June 2027, for personal and work or school accounts.',
+        source: true,
+      },
+      {
+        q: 'What happens to my tasks?',
+        a: 'Microsoft says they are not moved automatically. Work or school accounts move to Planner; Microsoft says an export will be available before the retirement and will share details later. Relist can save them for you today.',
+        source: true,
+      },
       {
         q: 'Which Microsoft accounts work?',
         a: 'Personal accounts (Outlook.com, Hotmail, Live) and work or school accounts. Some organizations require an administrator to approve Relist first; Relist tells you when that happens.',
