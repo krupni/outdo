@@ -20,9 +20,9 @@ say so. It also looks static: a text hero and lists of cards.
 - Two **FAQ entries**: "Is Microsoft To Do really closing?" and "What happens
   to my tasks?", stating only what Microsoft's page says, with the link.
 - A **migration illustration** in the hero (a To Do-style list whose tasks
-  move to destination tiles), drawn with inline SVG and CSS, and a **preview
-  of the "Where to?" screen** in a browser frame, built from the same
-  components as the app. Both are decorative; animation stops with
+  move to destination tiles), drawn with inline SVG, and a **preview of the
+  "Where to?" screen** in a browser frame, a static Tailwind rendering that
+  reuses the app's destination catalogue and copy. Both are decorative; animation stops with
   `prefers-reduced-motion`.
 - Softer brand-colored background shapes in the hero.
 
@@ -58,6 +58,6 @@ None.
 ## Impact
 
 - `src/app/start/`: `RetirementNotice.tsx`, `MigrationIllustration.tsx`,
-  `AppPreview.tsx`, `StartPage.tsx`; `src/app/strings.ts`; `src/index.css`
-  (keyframes).
+  `AppPreview.tsx`, `useReducedMotion.ts`, `StartPage.tsx`;
+  `src/app/strings.ts`.
 - No change to `src/core`, `src/providers`, the CSP or dependencies.

@@ -8,6 +8,9 @@
  * every request goes to an allowlisted origin. MSAL itself is not part of
  * that test; its session-only cache is set in providers/microsoft/auth.ts.
  */
+/** Microsoft's announced retirement day of the To Do apps, as shown in copy. */
+const RETIREMENT_DAY = '30 June 2027'
+
 export const strings = {
   appName: 'Relist',
   tagline: 'Take your Microsoft To Do tasks anywhere',
@@ -59,8 +62,8 @@ export const strings = {
     date: '2027-06-30',
     url: 'https://support.microsoft.com/en-us/planner/to-do-to-planner',
     notice: (days: number) =>
-      `Microsoft To Do apps retire on 30 June 2027 — ${days} ${days === 1 ? 'day' : 'days'} left`,
-    retired: 'Microsoft To Do apps were retired on 30 June 2027',
+      `Microsoft To Do apps retire on ${RETIREMENT_DAY} — ${days} ${days === 1 ? 'day' : 'days'} left`,
+    retired: `Microsoft To Do apps were retired on ${RETIREMENT_DAY}`,
     link: "Microsoft's announcement",
   },
   start: {
@@ -111,12 +114,12 @@ export const strings = {
     faq: [
       {
         q: 'Is Microsoft To Do really closing?',
-        a: 'Yes. Microsoft announced that the To Do apps on the web, Windows, Mac, iOS and Android retire on 30 June 2027, for personal and work or school accounts.',
+        a: `Yes. Microsoft announced that the To Do apps on the web, Windows, Mac, iOS and Android retire on ${RETIREMENT_DAY}, for personal and work or school accounts. Your tasks are not moved automatically.`,
         source: true,
       },
       {
         q: 'What happens to my tasks?',
-        a: 'Microsoft says they are not moved automatically. Work or school accounts move to Planner; Microsoft says an export will be available before the retirement and will share details later. Relist can save them for you today.',
+        a: 'Microsoft says existing tasks and lists will not move to Planner. Planner is meant for work or school accounts and is not available for personal accounts. Microsoft says it will provide a way to export To Do data before the retirement. Relist can save your tasks today.',
         source: true,
       },
       {

@@ -97,6 +97,8 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
     const faq = t.faq[0]
     await userEvent.click(screen.getByRole('button', { name: faq.q }))
     expect(screen.getByText(faq.a)).toBeVisible()
+    expect(faq.a).toMatch(/30 June 2027/)
+    expect(faq.a).toMatch(/not moved automatically/)
     const links = screen.getAllByRole('link', { name: strings.retirement.link })
     expect(links.every((l) => l.getAttribute('href') === strings.retirement.url)).toBe(true)
     expect(links.length).toBeGreaterThanOrEqual(2) // notice + this answer
