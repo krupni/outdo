@@ -109,7 +109,7 @@ export function StartPage({
               {t.destinationsLead}
             </SectionHeading>
             <ul className="flex flex-col gap-4">
-              {DESTINATIONS.map(({ id, icon: Icon, name, hint }) => {
+              {DESTINATIONS.map(({ id, icon: Icon, name, pitch }) => {
                 const unavailable = id === 'google' && !googleAvailable
                 return (
                   <li key={id} className="flex gap-3">
@@ -125,7 +125,7 @@ export function StartPage({
                           </Badge>
                         )}
                       </span>
-                      <span className="text-muted-foreground text-sm">{hint}</span>
+                      <span className="text-muted-foreground text-sm">{pitch}</span>
                     </span>
                   </li>
                 )

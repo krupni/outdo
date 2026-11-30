@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SOURCE_URL } from '../config'
+import { DESTINATIONS } from '../destinations'
 import { strings } from '../strings'
 import { FakeMicrosoftAuth } from '../testing/fakeAuth'
 import { StartPage } from './StartPage'
@@ -52,10 +53,12 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
     const list = within(section).getByRole('list')
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(6)
-    for (const d of Object.values(strings.destinations)) {
+    for (const d of DESTINATIONS) {
       expect(within(list).getByText(d.name)).toBeInTheDocument()
-      expect(within(list).getByText(d.hint)).toBeInTheDocument()
+      expect(within(list).getByText(d.pitch)).toBeInTheDocument()
     }
+    // The start page keeps Todoist short; the app explains completed tasks when it is chosen.
+    expect(within(list).queryByText(/completed tasks are left out/i)).not.toBeInTheDocument()
     expect(items[0]).toHaveTextContent(strings.destinations.google.unavailable)
   })
 

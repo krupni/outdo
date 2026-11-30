@@ -21,6 +21,8 @@ export interface DestinationInfo {
   /** Name used in the main action, e.g. "Download iCalendar". */
   short: string
   hint: string
+  /** Start-page line; the same as `hint` unless a shorter one reads better there. */
+  pitch: string
 }
 
 const ICONS: Record<DestinationId, LucideIcon> = {
@@ -36,13 +38,18 @@ const ICONS: Record<DestinationId, LucideIcon> = {
 const ORDER: readonly DestinationId[] = ['google', 'csv', 'json', 'markdown', 'ical', 'todoist']
 
 /** One catalogue for the start page and the chooser, so they cannot drift. */
-export const DESTINATIONS: readonly DestinationInfo[] = ORDER.map((id) => ({
-  id,
-  icon: ICONS[id],
-  name: strings.destinations[id].name,
-  short: strings.destinations[id].short,
-  hint: strings.destinations[id].hint,
-}))
+export const DESTINATIONS: readonly DestinationInfo[] = ORDER.map((id) => {
+  const copy: { name: string; short: string; hint: string; pitch?: string } =
+    strings.destinations[id]
+  return {
+    id,
+    icon: ICONS[id],
+    name: copy.name,
+    short: copy.short,
+    hint: copy.hint,
+    pitch: copy.pitch ?? copy.hint,
+  }
+})
 
 export const DEFAULT_DESTINATION: DestinationId = 'csv'
 

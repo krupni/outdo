@@ -39,7 +39,7 @@ export const strings = {
     json: {
       name: 'JSON',
       short: 'JSON',
-      hint: 'Complete backup with every detail, for programs or a later migration.',
+      hint: 'Full backup with all task details.',
     },
     markdown: {
       name: 'Markdown',
@@ -55,6 +55,8 @@ export const strings = {
       name: 'Todoist CSV',
       short: 'Todoist CSV',
       hint: "Todoist's import format, one file per list. Completed tasks are left out because Todoist cannot import them.",
+      /** Shorter line for the start page; the hint above shows in the app when Todoist is chosen. */
+      pitch: 'Ready to import directly into Todoist.',
     },
   },
   retirement: {
@@ -62,19 +64,19 @@ export const strings = {
     date: '2027-06-30',
     url: 'https://support.microsoft.com/en-us/planner/to-do-to-planner',
     notice: (days: number) =>
-      `Microsoft To Do apps retire on ${RETIREMENT_DAY} — ${days} ${days === 1 ? 'day' : 'days'} left`,
+      `Microsoft To Do apps retire on ${RETIREMENT_DAY} · ${days} ${days === 1 ? 'day' : 'days'} left`,
     retired: `Microsoft To Do apps were retired on ${RETIREMENT_DAY}`,
     link: "Microsoft's announcement",
   },
   start: {
     eyebrow: 'Free · Open source · No sign-up',
     headline: 'Microsoft To Do is closing. Take your tasks with you.',
-    lead: "Your tasks won't move by themselves. Download them as CSV, JSON, Markdown, iCalendar or Todoist files — or copy them straight into Google Tasks. Everything happens in your browser.",
+    lead: 'Move your lists straight to Google Tasks, or save them as files for Excel, Todoist, Notion, and more. Everything runs locally in your browser.',
     readOnly: 'Read-only access. OutDo never changes your tasks.',
     destinationsTitle: 'Where your tasks can go',
     destinationsLead:
-      'After you connect, pick your lists and one destination. Download as many formats as you like.',
-    trustTitle: 'Private by design',
+      'Pick the lists you want and choose where to send them. You can export as many times as you need.',
+    trustTitle: 'Your data stays yours',
     trust: {
       browser: {
         title: 'Runs in your browser',
@@ -86,7 +88,7 @@ export const strings = {
       },
       readOnly: {
         title: 'Read-only and temporary',
-        text: 'OutDo only reads your Microsoft To Do and basic profile, and forgets both sign-ins when you close the tab.',
+        text: "OutDo only reads your Microsoft To Do tasks. Close the tab, and you're signed out.",
       },
       free: {
         title: 'Free and open source',
@@ -98,15 +100,15 @@ export const strings = {
     how: [
       {
         title: 'Connect Microsoft To Do',
-        text: 'Sign in with a personal, work or school account in a Microsoft window.',
+        text: 'Sign in with your personal, work, or school Microsoft account.',
       },
       {
-        title: 'Pick lists and where they go',
-        text: 'Choose the lists, whether to include completed tasks, and a format or Google Tasks.',
+        title: 'Pick your lists',
+        text: 'Select the lists you want and choose Google Tasks or a file format.',
       },
       {
         title: 'Download or move',
-        text: 'The file is built in your browser and saved to your device, or your tasks are copied into Google Tasks.',
+        text: 'Save the file to your device, or copy your tasks straight into Google Tasks.',
       },
     ],
     faqTitle: 'Questions',
