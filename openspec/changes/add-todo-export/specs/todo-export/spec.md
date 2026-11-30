@@ -22,11 +22,11 @@ format's extension.
 
 #### Scenario: File name
 - **WHEN** the user downloads CSV on 2026-03-10
-- **THEN** the file is named `relist-microsoft-todo-2026-03-10.csv`
+- **THEN** the file is named `outdo-microsoft-todo-2026-03-10.csv`
 
 #### Scenario: Several Todoist files
 - **WHEN** the user downloads Todoist CSV for three lists on 2026-03-10
-- **THEN** one file `relist-todoist-2026-03-10.zip` is downloaded, containing one CSV per list
+- **THEN** one file `outdo-todoist-2026-03-10.zip` is downloaded, containing one CSV per list
 
 ### Requirement: Complete read with progress
 The export SHALL read every task of each selected list, apply the
@@ -47,7 +47,7 @@ read, the export SHALL stop, name the list and offer to retry.
 
 ### Requirement: Local and private
 The file SHALL be generated in the browser and handed to the browser's
-download. Nothing SHALL be sent to any server or stored by Relist, and the
+download. Nothing SHALL be sent to any server or stored by OutDo, and the
 file SHALL NOT contain account ids, tokens or e-mail addresses.
 
 #### Scenario: Download
@@ -55,7 +55,7 @@ file SHALL NOT contain account ids, tokens or e-mail addresses.
 - **THEN** the only network requests are reads from Microsoft and the file is saved locally
 
 ### Requirement: JSON is a complete, versioned backup
-The JSON file SHALL contain every list and task field Relist reads, including
+The JSON file SHALL contain every list and task field OutDo reads, including
 checklist items, linked-resource URLs, attachment names, recurrence and dates
 as given by Microsoft, under a top-level format name and version. Microsoft
 ids SHALL be replaced by stable hashes, because they embed the mailbox.

@@ -7,8 +7,8 @@ describe('composition', () => {
     expect(redirectBridgeUrl('/', 'http://localhost:5173')).toBe(
       'http://localhost:5173/redirect.html',
     )
-    expect(redirectBridgeUrl('/relist/', 'https://user.github.io')).toBe(
-      'https://user.github.io/relist/redirect.html',
+    expect(redirectBridgeUrl('/outdo/', 'https://user.github.io')).toBe(
+      'https://user.github.io/outdo/redirect.html',
     )
   })
 

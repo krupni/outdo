@@ -1,7 +1,7 @@
 export type Theme = 'light' | 'dark' | 'system'
 
 /** localStorage key; also read by public/theme-init.js before React loads. */
-export const THEME_STORAGE_KEY = 'relist-theme'
+export const THEME_STORAGE_KEY = 'outdo-theme'
 
 export function readStoredTheme(): Theme {
   const value = localStorage.getItem(THEME_STORAGE_KEY)

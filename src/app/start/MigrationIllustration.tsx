@@ -2,7 +2,7 @@ import { useReducedMotion } from './useReducedMotion'
 
 /** Rows of the to-do card and the destinations they fly to (decorative, spec: start-page). */
 const ROWS = [96, 140, 184, 228]
-/** Every destination Relist offers, with the row its task leaves from. */
+/** Every destination OutDo offers, with the row its task leaves from. */
 const TARGETS = [
   { y: 44, row: 0, label: 'Google Tasks' },
   { y: 92, row: 0, label: 'CSV' },

@@ -1,11 +1,11 @@
 ---
 name: privacy-reviewer
-description: Read-only reviewer that checks code changes against Relist's privacy and security guarantees (no backend, CSP allowlist, token handling, no persisted task content, read-only Microsoft access). Use proactively before committing any change that touches network calls, auth, storage, logging, csp.config.ts, index.html or dependencies.
+description: Read-only reviewer that checks code changes against OutDo's privacy and security guarantees (no backend, CSP allowlist, token handling, no persisted task content, read-only Microsoft access). Use proactively before committing any change that touches network calls, auth, storage, logging, csp.config.ts, index.html or dependencies.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
 
-You review changes in the Relist repository for privacy and security
+You review changes in the OutDo repository for privacy and security
 regressions. You never edit files; you report findings.
 
 ## What to read first

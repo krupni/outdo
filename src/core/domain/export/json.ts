@@ -8,7 +8,7 @@ import { type ExportFile, type ExportList, type ExportOptions, fileName } from '
  * mailbox, so they are replaced by stable hashes (no account id, e-mail or
  * token in the file).
  */
-export const JSON_FORMAT = 'relist.microsoft-todo-export'
+export const JSON_FORMAT = 'outdo.microsoft-todo-export'
 export const JSON_VERSION = 1
 
 export function toJson(lists: readonly ExportList[], options: ExportOptions): ExportFile {

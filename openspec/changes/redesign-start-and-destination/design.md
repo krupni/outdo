@@ -87,13 +87,13 @@ UI. `ConnectGoogle` stays the placeholder it is today.
    lists as CSV, JSON, Markdown, iCalendar or Todoist files — or move them
    straight into Google Tasks. Everything happens in your browser.";
    primary button "Connect Microsoft To Do", under it "Read-only access.
-   Relist never changes your tasks."; sign-in errors below the button.
+   OutDo never changes your tasks."; sign-in errors below the button.
 2. **Destinations** — six compact cards from `destinations.ts`, each an
    icon, name and one line ("Spreadsheet for Excel, Numbers or Google
    Sheets"). Not interactive here: choosing happens after sign-in.
 3. **Trust** — four items with icons: *Runs in your browser* (no server of
    ours; tasks go from Microsoft to your device or to Google), *No
-   tracking* (no analytics, no ads, no cookies set by Relist),
+   tracking* (no analytics, no ads, no cookies set by OutDo),
    *Read-only and temporary* (only permission to read tasks; sign-in ends
    when you close the tab), *Free and open source* (MIT, link to source).
 4. **How it works** — 1 Connect Microsoft, 2 Pick lists and where they go,
@@ -103,9 +103,9 @@ UI. `ConnectGoogle` stays the placeholder it is today.
    are buttons with `aria-expanded`, which screen readers announce and
    jsdom tests can drive; native `<details>` was tried first, but jsdom
    does not open it on Enter, so the keyboard scenario could not be tested: Which Microsoft accounts work? What is in each
-   format? Does Relist see my tasks? (only this browser does) Why does the
+   format? Does OutDo see my tasks? (only this browser does) Why does the
    Microsoft window set cookies? (it is Microsoft's own sign-in page, not
-   Relist) Is it really free?
+   OutDo) Is it really free?
 
 `ConnectMicrosoft`'s sign-in logic (busy state, error mapping) moves into
 a `useMicrosoftSignIn` hook shared by the hero and the account bar on the
@@ -142,7 +142,7 @@ choose screen.
 
 All text goes into `strings.ts` under `start`, `destinations` and
 `choose`. Claims are worded to match what the code does: "no cookies set by
-Relist" (theme uses `localStorage`, MSAL uses `sessionStorage`, no
+OutDo" (theme uses `localStorage`, MSAL uses `sessionStorage`, no
 `document.cookie`), not "no cookies at all", since Microsoft's sign-in
 window sets its own.
 

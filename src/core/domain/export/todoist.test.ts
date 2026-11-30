@@ -205,7 +205,7 @@ describe('toTodoist packaging (task 1.8)', () => {
       ],
       options,
     )
-    expect(file.name).toBe('relist-todoist-2026-03-10.zip')
+    expect(file.name).toBe('outdo-todoist-2026-03-10.zip')
     expect(file.mimeType).toBe('application/zip')
     const entries = unzipSync(file.content as Uint8Array)
     expect(Object.keys(entries).sort()).toEqual(['Empty.csv', 'Home.csv', 'Travel.csv'])

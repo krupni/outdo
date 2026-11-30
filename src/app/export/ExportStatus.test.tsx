@@ -95,11 +95,11 @@ const go = () => userEvent.click(screen.getByRole('button', { name: 'go' }))
 
 describe('useExport and ExportStatus (task 2.3)', () => {
   it.each<[ExportFormat, RegExp]>([
-    ['json', /^relist-microsoft-todo-\d{4}-\d{2}-\d{2}\.json$/],
-    ['csv', /^relist-microsoft-todo-\d{4}-\d{2}-\d{2}\.csv$/],
-    ['markdown', /^relist-microsoft-todo-\d{4}-\d{2}-\d{2}\.md$/],
-    ['ical', /^relist-microsoft-todo-\d{4}-\d{2}-\d{2}\.ics$/],
-    ['todoist', /^relist-todoist-\d{4}-\d{2}-\d{2}\.zip$/],
+    ['json', /^outdo-microsoft-todo-\d{4}-\d{2}-\d{2}\.json$/],
+    ['csv', /^outdo-microsoft-todo-\d{4}-\d{2}-\d{2}\.csv$/],
+    ['markdown', /^outdo-microsoft-todo-\d{4}-\d{2}-\d{2}\.md$/],
+    ['ical', /^outdo-microsoft-todo-\d{4}-\d{2}-\d{2}\.ics$/],
+    ['todoist', /^outdo-todoist-\d{4}-\d{2}-\d{2}\.zip$/],
   ])('downloads %s and names the saved file', async (format, name) => {
     const { save } = setup()
     await userEvent.selectOptions(screen.getByLabelText('format'), format)

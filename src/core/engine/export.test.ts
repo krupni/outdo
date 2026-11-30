@@ -55,10 +55,10 @@ describe('runExport (task 2.1)', () => {
   })
 
   it.each([
-    ['csv', 'relist-microsoft-todo-2026-03-10.csv'],
-    ['markdown', 'relist-microsoft-todo-2026-03-10.md'],
-    ['ical', 'relist-microsoft-todo-2026-03-10.ics'],
-    ['todoist', 'relist-todoist-2026-03-10.zip'],
+    ['csv', 'outdo-microsoft-todo-2026-03-10.csv'],
+    ['markdown', 'outdo-microsoft-todo-2026-03-10.md'],
+    ['ical', 'outdo-microsoft-todo-2026-03-10.ics'],
+    ['todoist', 'outdo-todoist-2026-03-10.zip'],
   ] as const)('produces a %s file', async (format, name) => {
     const file = await runExport(new FakeSourceReader(lists, tasks), {
       format,

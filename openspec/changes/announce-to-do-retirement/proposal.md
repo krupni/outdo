@@ -6,7 +6,7 @@ On 18 November 2026 Microsoft announced that the Microsoft To Do apps (web,
 Windows, Mac, iOS, Android; personal and work or school accounts) retire on
 30 June 2027, and that existing tasks are not moved automatically
 ([official page](https://support.microsoft.com/en-us/planner/to-do-to-planner)).
-That is exactly the moment people need Relist, but the start page does not
+That is exactly the moment people need OutDo, but the start page does not
 say so. It also looks static: a text hero and lists of cards.
 
 ## What Changes

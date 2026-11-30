@@ -2,7 +2,7 @@
  * All user-facing copy lives here so the UI can be translated later.
  *
  * The privacy claims under `privacy` and `start.trust` describe what the code
- * does today (no server, no analytics, no cookies set by Relist, read-only
+ * does today (no server, no analytics, no cookies set by OutDo, read-only
  * Microsoft access, session-only sign-in). Keep them true: Flow.test.tsx runs
  * the flow with the real Graph client and checks that no cookie is set and
  * every request goes to an allowlisted origin. MSAL itself is not part of
@@ -12,10 +12,10 @@
 const RETIREMENT_DAY = '30 June 2027'
 
 export const strings = {
-  appName: 'Relist',
+  appName: 'OutDo',
   tagline: 'Take your Microsoft To Do tasks anywhere',
   privacy:
-    'Your data is processed only in this browser. Relist has no server: tasks go straight from Microsoft to your device or to Google.',
+    'Your data is processed only in this browser. OutDo has no server: tasks go straight from Microsoft to your device or to Google.',
   sourceLink: 'Source code',
   steps: {
     label: 'Google Tasks steps',
@@ -70,7 +70,7 @@ export const strings = {
     eyebrow: 'Free · Open source · No sign-up',
     headline: 'Microsoft To Do is closing. Take your tasks with you.',
     lead: "Your tasks won't move by themselves. Download them as CSV, JSON, Markdown, iCalendar or Todoist files — or copy them straight into Google Tasks. Everything happens in your browser.",
-    readOnly: 'Read-only access. Relist never changes your tasks.',
+    readOnly: 'Read-only access. OutDo never changes your tasks.',
     destinationsTitle: 'Where your tasks can go',
     destinationsLead:
       'After you connect, pick your lists and one destination. Download as many formats as you like.',
@@ -78,15 +78,15 @@ export const strings = {
     trust: {
       browser: {
         title: 'Runs in your browser',
-        text: 'Relist has no server. Tasks go from Microsoft straight to your device or to Google.',
+        text: 'OutDo has no server. Tasks go from Microsoft straight to your device or to Google.',
       },
       tracking: {
         title: 'No tracking',
-        text: 'No analytics, no ads, and no cookies set by Relist.',
+        text: 'No analytics, no ads, and no cookies set by OutDo.',
       },
       readOnly: {
         title: 'Read-only and temporary',
-        text: 'Relist only reads your Microsoft To Do and basic profile, and forgets both sign-ins when you close the tab.',
+        text: 'OutDo only reads your Microsoft To Do and basic profile, and forgets both sign-ins when you close the tab.',
       },
       free: {
         title: 'Free and open source',
@@ -118,16 +118,16 @@ export const strings = {
       },
       {
         q: 'What happens to my tasks?',
-        a: 'Microsoft says existing tasks and lists will not move to Planner. Planner is meant for work or school accounts and is not available for personal accounts. Microsoft says it will provide a way to export To Do data before the retirement. Relist can save your tasks today.',
+        a: 'Microsoft says existing tasks and lists will not move to Planner. Planner is meant for work or school accounts and is not available for personal accounts. Microsoft says it will provide a way to export To Do data before the retirement. OutDo can save your tasks today.',
         source: true,
       },
       {
         q: 'Which Microsoft accounts work?',
-        a: 'Personal accounts (Outlook.com, Hotmail, Live) and work or school accounts. Some organizations require an administrator to approve Relist first; Relist tells you when that happens.',
+        a: 'Personal accounts (Outlook.com, Hotmail, Live) and work or school accounts. Some organizations require an administrator to approve OutDo first; OutDo tells you when that happens.',
       },
       {
-        q: 'Can Relist see my tasks?',
-        a: 'Only this browser tab does. Relist has no server, so your tasks are never sent to us. They are read from Microsoft and written into the file you download or into Google Tasks.',
+        q: 'Can OutDo see my tasks?',
+        a: 'Only this browser tab does. OutDo has no server, so your tasks are never sent to us. They are read from Microsoft and written into the file you download or into Google Tasks.',
       },
       {
         q: 'Which format should I pick?',
@@ -135,11 +135,11 @@ export const strings = {
       },
       {
         q: 'Why do the sign-in windows set cookies?',
-        a: "The sign-in windows are Microsoft's and Google's own pages, and they use cookies there to sign you in. Relist itself sets no cookies.",
+        a: "The sign-in windows are Microsoft's and Google's own pages, and they use cookies there to sign you in. OutDo itself sets no cookies.",
       },
       {
         q: 'Is it really free?',
-        a: 'Yes. Relist is an open-source project with no paid plan, no ads and no account to create.',
+        a: 'Yes. OutDo is an open-source project with no paid plan, no ads and no account to create.',
       },
     ],
   },
@@ -157,7 +157,7 @@ export const strings = {
   chooseLists: {
     title: 'Your lists',
     description:
-      'Relist reads your lists to count their tasks. Nothing is copied until you press the button below.',
+      'OutDo reads your lists to count their tasks. Nothing is copied until you press the button below.',
     loadingLists: 'Reading your lists…',
     counting: 'Counting tasks…',
     tasks: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'}`,
@@ -197,7 +197,7 @@ export const strings = {
   },
   waits: {
     throttled: (provider: string, seconds: number) =>
-      `${provider} asked Relist to slow down. Trying again in ${seconds} s…`,
+      `${provider} asked OutDo to slow down. Trying again in ${seconds} s…`,
     transient: (provider: string, seconds: number) =>
       `${provider} did not answer. Trying again in ${seconds} s…`,
     providers: { microsoft: 'Microsoft', google: 'Google' },
@@ -205,7 +205,7 @@ export const strings = {
   connectGoogle: {
     title: 'Connect Google Tasks',
     description:
-      'Relist asks Google for access to your task lists and your email address, nothing else. Relist forgets the access when you close this tab; Disconnect also revokes it with Google.',
+      'OutDo asks Google for access to your task lists and your email address, nothing else. OutDo forgets the access when you close this tab; Disconnect also revokes it with Google.',
     connect: 'Connect Google',
     connecting: 'Waiting for the Google window…',
     loading: 'Loading Google sign-in…',
@@ -217,7 +217,7 @@ export const strings = {
     listsFailed: 'Your Google task lists could not be read. Try again.',
     network: 'Google could not be reached. Check your connection and try again.',
     tasksRequired:
-      'Relist needs access to Google Tasks to copy your tasks. Please allow it in the Google window.',
+      'OutDo needs access to Google Tasks to copy your tasks. Please allow it in the Google window.',
   },
   review: {
     title: 'Review before anything is written',
@@ -286,7 +286,7 @@ export const strings = {
     cancel: 'Cancel',
     paused: 'Paused. Nothing is lost: resume whenever you like.',
     rateLimited:
-      'Google limited how much Relist can write for now. Resume later; what was copied stays.',
+      'Google limited how much OutDo can write for now. Resume later; what was copied stays.',
     offline: 'Google could not be reached. Check your connection and resume.',
     reauth: (provider: string) =>
       `Your ${provider} sign-in expired. Reconnect to continue where it stopped.`,
@@ -300,7 +300,7 @@ export const strings = {
     titleCancelled: 'Migration cancelled',
     titleStopped: 'Migration stopped',
     journalUnavailable:
-      'Your browser stopped Relist from saving its progress, so it stopped to avoid creating duplicates. Check Google Tasks before running it again.',
+      'Your browser stopped OutDo from saving its progress, so it stopped to avoid creating duplicates. Check Google Tasks before running it again.',
     unexpected:
       'Something unexpected stopped the migration. What was created stays in Google Tasks.',
     summary: (created: number, skipped: number, failed: number) =>
@@ -324,9 +324,9 @@ export const strings = {
     cancelled: 'Sign-in was cancelled, so no access was granted.',
     popupBlocked: 'The sign-in window was blocked. Allow pop-ups for this site and try again.',
     busy: 'A sign-in window is already open. Finish or close it first.',
-    consentDeclined: 'Access was not granted. Relist needs permission to read your tasks.',
+    consentDeclined: 'Access was not granted. OutDo needs permission to read your tasks.',
     adminConsentRequired:
-      'Your organization requires an administrator to approve Relist before you can sign in. Ask your IT administrator, or use a personal Microsoft account.',
+      'Your organization requires an administrator to approve OutDo before you can sign in. Ask your IT administrator, or use a personal Microsoft account.',
     signInRequired: 'Please sign in again.',
     network: 'Microsoft could not be reached. Check your connection and try again.',
     unknown: 'Sign-in failed. Please try again.',

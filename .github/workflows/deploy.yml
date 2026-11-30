@@ -36,8 +36,9 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          # Project pages are served from https://<owner>.github.io/<repo>/
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # Project pages are served from https://<owner>.github.io/<repo>/;
+          # set the PAGES_BASE_PATH variable to / for a custom (sub)domain.
+          BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
           VITE_SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
           # OAuth client IDs of the hosted instance, from repository variables
           # (design: Configuration). Forks without them build with sign-in off.
@@ -47,7 +48,7 @@ jobs:
       - name: Smoke test
         run: pnpm smoke
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
 
       - uses: actions/configure-pages@v6
 

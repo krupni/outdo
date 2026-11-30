@@ -2,12 +2,12 @@
 
 ## Why
 
-Most people who open Relist want one thing: their To Do lists in a file
+Most people who open OutDo want one thing: their To Do lists in a file
 (often just a CSV) or in Google Tasks. Today they first see a bare
 "Connect Microsoft" card and a six-step stepper built for the Google
 migration (connect Microsoft, choose lists, connect Google, review,
 migrate, report); exporting is a secondary "Download" button that opens
-yet another screen. The first screen does not say what Relist can do,
+yet another screen. The first screen does not say what OutDo can do,
 which formats exist, that it is free, or that nothing leaves the browser —
 the very things that decide whether someone trusts it with their tasks.
 
@@ -20,7 +20,7 @@ the very things that decide whether someone trusts it with their tasks.
   - every destination at a glance: Google Tasks, CSV, JSON, Markdown,
     iCalendar and Todoist CSV;
   - trust points: runs in your browser with no server of ours, no
-    analytics and no cookies set by Relist, read-only access to Microsoft,
+    analytics and no cookies set by OutDo, read-only access to Microsoft,
     free and open source (with the source link);
   - a three-step "How it works" and a short FAQ.
 - **One screen to choose lists and destination.** After connecting, the
@@ -60,7 +60,7 @@ Privacy impact:
 - **New network destinations:** none. No web fonts, images or scripts from
   other origins; icons come from the bundled `lucide-react`.
 - **New storage:** none. The page's privacy claims ("no cookies set by
-  Relist", "sign-in ends when you close the tab") describe current
+  OutDo", "sign-in ends when you close the tab") describe current
   behavior and are covered by tests so they stay true.
 
 ## Capabilities

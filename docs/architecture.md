@@ -1,6 +1,6 @@
 # Architecture
 
-Relist is a static single-page app. All work happens in the browser: it reads
+OutDo is a static single-page app. All work happens in the browser: it reads
 from Microsoft Graph and writes to the Google Tasks API directly. This
 document describes how the code is organized. The reasoning behind each
 choice is in the [decision records](adr/).

@@ -2,7 +2,7 @@ schema: spec-driven
 
 # Project context: constraints an agent cannot infer by reading the code.
 context: |
-  Relist is an open-source, client-only web app that migrates a user's data
+  OutDo is an open-source, client-only web app that migrates a user's data
   from Microsoft To Do to Google Tasks.
 
   Hard constraints:
@@ -18,7 +18,7 @@ context: |
     persisted beyond the browser session. Migrated task content is never
     written anywhere except Google Tasks and, when the user asks, a file the
     user downloads.
-  - Read-only access to Microsoft (Tasks.Read). Relist never modifies or
+  - Read-only access to Microsoft (Tasks.Read). OutDo never modifies or
     deletes data in Microsoft To Do.
   - Self-hosting must stay possible: OAuth client IDs come from build-time
     env vars, never hardcoded.

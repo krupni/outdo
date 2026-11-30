@@ -9,7 +9,7 @@ describe('saveFile (task 3.1)', () => {
 
   it('downloads through a temporary link and revokes the object URL', async () => {
     vi.useFakeTimers()
-    const create = vi.fn((_blob: Blob) => 'blob:relist/1')
+    const create = vi.fn((_blob: Blob) => 'blob:outdo/1')
     const revoke = vi.fn()
     URL.createObjectURL = create
     URL.revokeObjectURL = revoke
@@ -25,7 +25,7 @@ describe('saveFile (task 3.1)', () => {
 
     expect(clicks).toHaveLength(1)
     expect(clicks[0]?.download).toBe('tasks.csv')
-    expect(clicks[0]?.href).toBe('blob:relist/1')
+    expect(clicks[0]?.href).toBe('blob:outdo/1')
     expect(document.querySelector('a')).toBeNull() // link removed again
     const blob = create.mock.calls[0]?.[0]
     expect(blob?.type).toBe('text/csv;charset=utf-8')
@@ -35,12 +35,12 @@ describe('saveFile (task 3.1)', () => {
     vi.advanceTimersByTime(REVOKE_AFTER_MS - 1)
     expect(revoke).not.toHaveBeenCalled() // early revoke cancels downloads in some browsers
     vi.advanceTimersByTime(1)
-    expect(revoke).toHaveBeenCalledWith('blob:relist/1')
+    expect(revoke).toHaveBeenCalledWith('blob:outdo/1')
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('keeps binary content (zip) byte for byte', async () => {
-    const create = vi.fn((_blob: Blob) => 'blob:relist/2')
+    const create = vi.fn((_blob: Blob) => 'blob:outdo/2')
     URL.createObjectURL = create
     URL.revokeObjectURL = vi.fn()
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})

@@ -65,7 +65,7 @@ schedules. JSON keeps Microsoft's original values instead.
 ### JSON
 
 ```json
-{ "format": "relist.microsoft-todo-export", "version": 1,
+{ "format": "outdo.microsoft-todo-export", "version": 1,
   "exportedAt": "2026-03-10T09:00:00.000Z", "source": "Microsoft To Do",
   "lists": [{ "id", "name", "kind", "shared", "tasks": [SourceTask…] }] }
 ```
@@ -129,7 +129,7 @@ Mapping per task (`VTODO`):
 | checklist items | extra `VTODO`s with `RELATED-TO;RELTYPE=PARENT` |
 
 `UID` = SHA-256 (`@noble/hashes`) of the list and task ids, as
-`<hex>@relist` — stable across exports, reveals no account data.
+`<hex>@outdo` — stable across exports, reveals no account data.
 
 ### Todoist CSV — `papaparse` + `fflate`
 
@@ -163,7 +163,7 @@ numbered).
 
 Packaging: one file is downloaded as-is; several are zipped with **fflate**
 (≈156M downloads/week, no dependencies, MIT) as
-`relist-todoist-YYYY-MM-DD.zip`. `jszip` was the alternative: older API,
+`outdo-todoist-YYYY-MM-DD.zip`. `jszip` was the alternative: older API,
 four dependencies, dual MIT/GPL licence.
 
 ### Bundle size

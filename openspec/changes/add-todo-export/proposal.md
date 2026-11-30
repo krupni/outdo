@@ -4,7 +4,7 @@
 
 Not everyone wants Google Tasks. People also want a personal backup of
 Microsoft To Do, a spreadsheet of their tasks, notes for Obsidian, or a file
-for another task app. Relist already signs in to Microsoft, reads the lists
+for another task app. OutDo already signs in to Microsoft, reads the lists
 and lets the user choose them; producing a file from that data needs no
 Google account, no OAuth verification and no server.
 
@@ -12,7 +12,7 @@ Google account, no OAuth verification and no server.
 
 - After choosing lists, the user can **download** them instead of (or before)
   migrating, in one of five formats:
-  - **JSON** — a complete, versioned backup of everything Relist reads;
+  - **JSON** — a complete, versioned backup of everything OutDo reads;
   - **CSV** — one row per task for Excel, Numbers and Google Sheets;
   - **Markdown** — readable notes: lists as headings, tasks as checkboxes;
   - **iCalendar (.ics, VTODO)** — standard task format for Thunderbird,
@@ -27,7 +27,7 @@ Google account, no OAuth verification and no server.
 
 Out of scope:
 
-- Importing any of these files back into Relist or into Microsoft To Do.
+- Importing any of these files back into OutDo or into Microsoft To Do.
 - Exporting from Google Tasks.
 - Attachment content (names only, as in the migration).
 - Direct migration to Todoist through its API: Todoist's OAuth needs a

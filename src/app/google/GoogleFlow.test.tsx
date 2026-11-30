@@ -310,7 +310,7 @@ describe('Migrate and report (tasks 6.6, 6.7)', () => {
       clicks.push(this.download)
     })
     await userEvent.click(screen.getByRole('button', { name: t.report.download }))
-    expect(clicks[0]).toMatch(/^relist-report-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(clicks[0]).toMatch(/^outdo-report-\d{4}-\d{2}-\d{2}\.json$/)
     expect(fetchSpy).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
 

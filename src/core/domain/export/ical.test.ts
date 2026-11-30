@@ -30,7 +30,7 @@ function parse() {
 describe('toICalendar (task 1.5)', () => {
   it('parses back with one VTODO per task and checklist item (spec: importable file)', () => {
     const { file, calendar, todos } = parse()
-    expect(file.name).toBe('relist-microsoft-todo-2026-03-10.ics')
+    expect(file.name).toBe('outdo-microsoft-todo-2026-03-10.ics')
     expect(calendar.getFirstPropertyValue('version')).toBe('2.0')
     expect(todos).toHaveLength(4) // 2 tasks + 2 checklist items
   })
@@ -83,7 +83,7 @@ describe('toICalendar (task 1.5)', () => {
 
   it('uses stable UIDs without account data', () => {
     expect(uid('L1', 'rich')).toBe(uid('L1', 'rich'))
-    expect(uid('L1', 'rich')).toMatch(/^[0-9a-f]{32}@relist$/)
+    expect(uid('L1', 'rich')).toMatch(/^[0-9a-f]{32}@outdo$/)
     expect(text(toICalendar(lists, options).content)).not.toContain('rich@')
   })
 

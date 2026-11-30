@@ -5,7 +5,7 @@ working in this repository. Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What this project is
 
-Relist migrates Microsoft To Do data to Google Tasks **entirely in the
+OutDo migrates Microsoft To Do data to Google Tasks **entirely in the
 browser**. Read `openspec/config.yaml` before planning anything — its
 constraints (no backend, no telemetry, CSP allowlist, read-only Microsoft
 access, tokens only for the session) are non-negotiable.

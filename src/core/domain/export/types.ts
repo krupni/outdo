@@ -35,11 +35,11 @@ export const EXTENSIONS: Record<ExportFormat, string> = {
   todoist: 'csv',
 }
 
-/** `relist-microsoft-todo-2026-03-10.csv` — date in the user's zone. */
+/** `outdo-microsoft-todo-2026-03-10.csv` — date in the user's zone. */
 export function fileName(
   format: ExportFormat,
   options: ExportOptions,
-  prefix = 'relist-microsoft-todo',
+  prefix = 'outdo-microsoft-todo',
   extension = EXTENSIONS[format],
 ): string {
   const date =

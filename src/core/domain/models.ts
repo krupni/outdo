@@ -53,7 +53,7 @@ export type Weekday =
 export type WeekIndex = 'first' | 'second' | 'third' | 'fourth' | 'last'
 
 export type RecurrencePattern =
-  /** A pattern the source has but Relist cannot describe; still reported as a loss. */
+  /** A pattern the source has but OutDo cannot describe; still reported as a loss. */
   | { type: 'unknown'; interval: number }
   | { type: 'daily'; interval: number }
   | { type: 'weekly'; interval: number; daysOfWeek: Weekday[] }

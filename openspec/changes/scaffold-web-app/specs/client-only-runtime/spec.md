@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Guarantees that Relist runs entirely in the user's browser as a static bundle,
+Guarantees that OutDo runs entirely in the user's browser as a static bundle,
 talks only to an explicit allowlist of origins, and never sends user data or
 telemetry to anyone else.
 
@@ -18,7 +18,7 @@ component operated by the project.
 - **THEN** the app loads and renders its first screen without errors
 
 #### Scenario: Served from a sub-path
-- **WHEN** the build is served from a repository sub-path such as `/relist/` on GitHub Pages
+- **WHEN** the build is served from a repository sub-path such as `/outdo/` on GitHub Pages
 - **THEN** all assets resolve and the app renders its first screen
 
 ### Requirement: Network allowlist enforced by Content Security Policy

@@ -32,7 +32,7 @@ export function reportFile(snapshot: SessionSnapshot, now: Date) {
   }))
   const content = JSON.stringify(
     {
-      format: 'relist-migration-report',
+      format: 'outdo-migration-report',
       version: 1,
       createdAt: now.toISOString(),
       status: snapshot.status,
@@ -48,7 +48,7 @@ export function reportFile(snapshot: SessionSnapshot, now: Date) {
     2,
   )
   return {
-    name: `relist-report-${now.toISOString().slice(0, 10)}.json`,
+    name: `outdo-report-${now.toISOString().slice(0, 10)}.json`,
     mimeType: 'application/json',
     content,
   }

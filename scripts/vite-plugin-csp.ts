@@ -10,7 +10,7 @@ import { buildCsp } from '../csp.config.ts'
  */
 export function cspPlugin(): Plugin {
   return {
-    name: 'relist:csp',
+    name: 'outdo:csp',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',

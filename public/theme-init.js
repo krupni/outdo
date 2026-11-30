@@ -3,7 +3,7 @@
 // Must stay in sync with src/app/theme/theme.ts.
 ;(() => {
   try {
-    const stored = localStorage.getItem('relist-theme')
+    const stored = localStorage.getItem('outdo-theme')
     const dark =
       stored === 'dark' ||
       (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)

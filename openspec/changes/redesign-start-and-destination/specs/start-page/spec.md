@@ -3,7 +3,7 @@
 ## Purpose
 
 The first screen a visitor sees before connecting Microsoft: it explains
-what Relist does, where tasks can go, why it is safe and free, and offers
+what OutDo does, where tasks can go, why it is safe and free, and offers
 one clear action to start.
 
 ## ADDED Requirements

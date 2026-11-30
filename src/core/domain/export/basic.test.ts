@@ -12,17 +12,17 @@ const text = (content: string | Uint8Array) =>
 
 describe('fileName (task 1.1)', () => {
   it.each([
-    ['json', 'relist-microsoft-todo-2026-03-10.json'],
-    ['csv', 'relist-microsoft-todo-2026-03-10.csv'],
-    ['markdown', 'relist-microsoft-todo-2026-03-10.md'],
-    ['ical', 'relist-microsoft-todo-2026-03-10.ics'],
+    ['json', 'outdo-microsoft-todo-2026-03-10.json'],
+    ['csv', 'outdo-microsoft-todo-2026-03-10.csv'],
+    ['markdown', 'outdo-microsoft-todo-2026-03-10.md'],
+    ['ical', 'outdo-microsoft-todo-2026-03-10.ics'],
   ] as const)('%s → %s (spec: file name)', (format, name) => {
     expect(fileName(format, options)).toBe(name)
   })
 
   it('uses the date in the user zone', () => {
     expect(fileName('csv', { timeZone: 'Asia/Tokyo', exportedAt: '2026-03-10T20:00:00Z' })).toBe(
-      'relist-microsoft-todo-2026-03-11.csv',
+      'outdo-microsoft-todo-2026-03-11.csv',
     )
   })
 })

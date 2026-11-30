@@ -45,11 +45,11 @@ describe('LocalStorageJournal', () => {
 
   it('clears only its own entries and keeps other app data', () => {
     const storage = new MemoryStorage()
-    storage.setItem('relist-theme', 'dark')
+    storage.setItem('outdo-theme', 'dark')
     const journal = new LocalStorageJournal(storage)
     for (let i = 0; i < 5; i++) journal.set(`op2-${i}`, `g-${i}`)
     journal.clear()
-    expect(storage.entries()).toEqual({ 'relist-theme': 'dark' })
+    expect(storage.entries()).toEqual({ 'outdo-theme': 'dark' })
   })
 
   it('lets storage errors reach the engine', () => {

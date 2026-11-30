@@ -1,6 +1,6 @@
-# Contributing to Relist
+# Contributing to OutDo
 
-Thanks for helping! Relist uses **spec-driven development** with
+Thanks for helping! OutDo uses **spec-driven development** with
 [OpenSpec](https://openspec.dev/): we agree on _what_ to build in a short
 written proposal before writing code.
 

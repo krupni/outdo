@@ -13,7 +13,7 @@ in proposal.md; behavior is in the four spec deltas.
 - Migration engine that is pure TypeScript, deterministic, and fully
   unit-testable with recorded API fixtures.
 - Exactly-once creation per source item across retries, pauses and reloads.
-- No content ever persisted by Relist itself.
+- No content ever persisted by OutDo itself.
 
 **Non-Goals:**
 

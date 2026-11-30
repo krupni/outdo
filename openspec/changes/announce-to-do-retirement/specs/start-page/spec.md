@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The first screen a visitor sees before connecting Microsoft: what Relist
+The first screen a visitor sees before connecting Microsoft: what OutDo
 does, why now, where tasks can go, and why it is safe.
 
 ## ADDED Requirements

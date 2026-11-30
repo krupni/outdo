@@ -2,7 +2,7 @@
 
 ## Why
 
-Relist has no code yet. Before any migration logic is written we need a
+OutDo has no code yet. Before any migration logic is written we need a
 runnable, deployable shell whose privacy guarantees are enforced by the build
 itself (static bundle, locked-down Content Security Policy, no third-party
 requests), so that every later change inherits them instead of re-arguing them.

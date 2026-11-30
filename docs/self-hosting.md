@@ -1,16 +1,16 @@
-# Self-hosting Relist
+# Self-hosting OutDo
 
-Relist is a static site: build it with your own OAuth client IDs and serve
+OutDo is a static site: build it with your own OAuth client IDs and serve
 `dist/` from any static host (GitHub Pages, Netlify, your own server). Both
 client IDs are public by nature — every single-page app ships them — but
 use your own, so sign-in screens show your app and your quota.
 
 You need two registrations: one in Microsoft Entra (to read To Do) and one
-in Google Cloud (to write Google Tasks). Without the Google one, Relist
+in Google Cloud (to write Google Tasks). Without the Google one, OutDo
 still exports files; Google Tasks then shows as "not available yet".
 
-Below, `<origin>` is where you serve Relist, e.g. `https://you.github.io`,
-and `<base>` is its path, e.g. `/relist/` (or `/` at the root). For local
+Below, `<origin>` is where you serve OutDo, e.g. `https://you.github.io`,
+and `<base>` is its path, e.g. `/outdo/` (or `/` at the root). For local
 development both are `http://localhost:5173` and `/`.
 
 ## 1. Microsoft Entra app registration
@@ -21,14 +21,14 @@ development both are `http://localhost:5173` and `/`.
    personal Microsoft accounts_.
 3. **Redirect URI:** platform **Single-page application (SPA)**, URI
    `<origin><base>redirect.html` (locally `http://localhost:5173/redirect.html`).
-   Add one URI per place you serve Relist.
+   Add one URI per place you serve OutDo.
 4. **API permissions** → **Add a permission** → **Microsoft Graph** →
-   **Delegated** → `Tasks.Read`. Nothing else: Relist never writes to
+   **Delegated** → `Tasks.Read`. Nothing else: OutDo never writes to
    Microsoft To Do.
 5. Copy **Application (client) ID** → `VITE_MS_CLIENT_ID`.
 
 Work or school accounts may need an administrator to approve the app
-(Relist tells the user when that happens); personal accounts work at once.
+(OutDo tells the user when that happens); personal accounts work at once.
 
 ## 2. Google Cloud OAuth client
 
@@ -41,7 +41,7 @@ Work or school accounts may need an administrator to approve the app
    users**.
 4. **Clients** → **Create client** → type **Web application**.
    **Authorized JavaScript origins:** `<origin>` (locally
-   `http://localhost:5173`). No redirect URI is needed: Relist uses Google
+   `http://localhost:5173`). No redirect URI is needed: OutDo uses Google
    Identity Services' token popup.
 5. Copy **Client ID** → `VITE_GOOGLE_CLIENT_ID`.
 
@@ -58,10 +58,22 @@ pnpm build                   # dist/ with the Content Security Policy
 pnpm smoke                   # optional: first load makes only same-origin requests
 ```
 
-For a sub-path build set `BASE_PATH`, e.g. `BASE_PATH=/relist/ pnpm build`.
+For a sub-path build set `BASE_PATH`, e.g. `BASE_PATH=/outdo/ pnpm build`.
 On GitHub Actions, set `VITE_MS_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` as
 repository **variables**; the deploy workflow passes them to the build, so
 forks never deploy with someone else's IDs.
+
+**Custom (sub)domain on GitHub Pages**, e.g. `outdo.example.com`:
+
+1. DNS: a `CNAME` record from the subdomain to `<owner>.github.io`.
+2. Repository **Settings → Pages**: set the custom domain and tick
+   _Enforce HTTPS_ (no `CNAME` file is needed with Actions deployments).
+3. Repository variable `PAGES_BASE_PATH` = `/`, so the site is built for the
+   root instead of `/<repo>/`.
+4. Use the subdomain as `<origin>` with `<base>` = `/` in the two
+   registrations above: Microsoft redirect URI
+   `https://outdo.example.com/redirect.html`, Google JavaScript origin
+   `https://outdo.example.com`.
 
 ## What your instance talks to
 

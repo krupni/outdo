@@ -31,12 +31,12 @@ const SETPOS: Record<WeekIndex, number> = { first: 1, second: 2, third: 3, fourt
 
 // ical.js folds after foldLength characters plus the leading space of the
 // continuation line; 74 keeps every line within RFC 5545's 75 octets (ASCII).
-// Set once here: Relist uses ical.js only for this export.
+// Set once here: OutDo uses ical.js only for this export.
 ICAL.foldLength = 74
 
 /** Stable UID from source ids only — no account data. */
 export function uid(...parts: string[]): string {
-  return `${opaqueId(...parts)}@relist`
+  return `${opaqueId(...parts)}@outdo`
 }
 
 /** RFC 5545 RRULE for a To Do recurrence, or undefined if it cannot be expressed. */
@@ -171,7 +171,7 @@ function vtodo(listId: string, task: SourceTask, options: ExportOptions, stamp: 
 
 export function toICalendar(lists: readonly ExportList[], options: ExportOptions): ExportFile {
   const calendar = new ICAL.Component('vcalendar')
-  calendar.addPropertyWithValue('prodid', '-//Relist//Microsoft To Do export//EN')
+  calendar.addPropertyWithValue('prodid', '-//OutDo//Microsoft To Do export//EN')
   calendar.addPropertyWithValue('version', '2.0')
   calendar.addPropertyWithValue('calscale', 'GREGORIAN')
   const stamp = ICAL.Time.fromJSDate(new Date(options.exportedAt), true)

@@ -3,7 +3,7 @@
 ## Why
 
 Microsoft To Do has no export to Google Tasks, and existing migration services
-require handing your tasks and account access to a third-party server. Relist
+require handing your tasks and account access to a third-party server. OutDo
 does the migration entirely in the browser: the user signs in to both
 accounts, reviews what will be copied, and the browser talks to both APIs
 directly.
@@ -24,7 +24,7 @@ directly.
 
 Out of scope:
 
-- Two-way or continuous sync; Relist is a one-shot copy.
+- Two-way or continuous sync; OutDo is a one-shot copy.
 - Migrating in the other direction (Google → Microsoft) or to other services.
 - Attachments (file content) and recurring-task schedules as real recurrence
   (Google Tasks API has no recurrence); they are summarized in notes instead.

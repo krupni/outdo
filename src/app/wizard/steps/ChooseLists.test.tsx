@@ -242,7 +242,7 @@ describe('Destination choice (tasks 5.1–5.3)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: c.download('CSV') }))
     const status = await screen.findByRole('status')
-    expect(status).toHaveTextContent(/^Saved relist-microsoft-todo-.*\.csv\./)
+    expect(status).toHaveTextContent(/^Saved outdo-microsoft-todo-.*\.csv\./)
     expect(save).toHaveBeenCalledTimes(1)
     expect(row('Tasks').getByRole('checkbox')).toBeChecked()
 

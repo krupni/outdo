@@ -142,7 +142,7 @@ export const attachmentsPage = {
   ],
 }
 
-/** A sub-request of a Graph JSON batch, as Relist sends it. */
+/** A sub-request of a Graph JSON batch, as OutDo sends it. */
 export interface BatchSub {
   id: string
   method: string

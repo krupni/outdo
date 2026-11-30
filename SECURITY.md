@@ -1,6 +1,6 @@
 # Security Policy
 
-Relist handles OAuth access to people's Microsoft and Google accounts, so we
+OutDo handles OAuth access to people's Microsoft and Google accounts, so we
 take security reports seriously.
 
 ## Reporting a vulnerability
@@ -13,7 +13,7 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
 
 ## Security model
 
-- **No backend.** Relist is a static site; your browser talks directly to
+- **No backend.** OutDo is a static site; your browser talks directly to
   Microsoft and Google. There is no server of ours that could leak data.
 - **Content Security Policy.** The production build ships a CSP that only
   allows the app's own origin plus the Microsoft/Google endpoints listed in
@@ -35,7 +35,7 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
   cannot be pinned with Subresource Integrity because Google updates it in
   place. Like any script in the page, it could read what the page shows
   (task titles) and the Microsoft token cache in `sessionStorage`, and talk
-  to the origins the CSP allows. Relist trusts Google here as the identity
+  to the origins the CSP allows. OutDo trusts Google here as the identity
   provider you are signing in to; it is the only third-party script.
 
 - On GitHub Pages the CSP is delivered as a `<meta>` tag because Pages cannot

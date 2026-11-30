@@ -3,7 +3,7 @@
 ## Why
 
 Exporting about 100 tasks takes long enough that users notice and wonder
-whether Relist is stuck. Reading is strictly sequential, and in its fallback
+whether OutDo is stuck. Reading is strictly sequential, and in its fallback
 path it is also chatty:
 
 - `runExport` reads the selected lists one after another
@@ -35,7 +35,7 @@ rely on one measurement.
   Graph JSON batching: `POST /v1.0/$batch` with up to 20 GET sub-requests.
   The calls are no longer one per task.
 - **Bounded parallelism.** The export reads up to 3 lists at the same time.
-  The Microsoft reader caps the requests it has in flight so that Relist
+  The Microsoft reader caps the requests it has in flight so that OutDo
   never exceeds Graph's 4 concurrent requests per mailbox. A batch counts
   as 4, because Graph runs up to 4 of its sub-requests at once.
 - **Per-sub-request throttling.** A 429 inside a batch response is retried

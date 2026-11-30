@@ -60,7 +60,7 @@ describe('privacy claims stay true (task 6.2, spec: statements stay true)', () =
     vi.stubGlobal(
       'URL',
       Object.assign(class extends URL {}, {
-        createObjectURL: vi.fn(() => 'blob:relist-test'),
+        createObjectURL: vi.fn(() => 'blob:outdo-test'),
         revokeObjectURL: vi.fn(),
       }),
     )
@@ -83,7 +83,7 @@ describe('privacy claims stay true (task 6.2, spec: statements stay true)', () =
     await userEvent.click(screen.getByRole('button', { name: strings.choose.download('CSV') }))
     await screen.findByRole('status')
 
-    expect(clicked).toEqual(['blob:relist-test'])
+    expect(clicked).toEqual(['blob:outdo-test'])
     expect(document.cookie).toBe('')
     // Lists, counts and full reads all went through fetch…
     expect(fetchSpy.mock.calls.length).toBeGreaterThanOrEqual(3)

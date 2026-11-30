@@ -30,7 +30,7 @@ export function AppPreview({ className }: { className?: string }) {
         <span className="size-2.5 rounded-full bg-amber-400/80" />
         <span className="size-2.5 rounded-full bg-emerald-400/80" />
         <span className="bg-background text-muted-foreground mx-auto rounded-md px-3 py-0.5 text-[11px]">
-          relist
+          outdo
         </span>
       </div>
       <div className="flex flex-col gap-4 p-5 text-left">

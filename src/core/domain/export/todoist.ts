@@ -223,7 +223,7 @@ export function toTodoist(lists: readonly ExportList[], options: ExportOptions):
   if (files.length === 1 && only) return only
   const archive = zipSync(Object.fromEntries(files.map((f) => [f.name, strToU8(f.content)])))
   return {
-    name: fileName('todoist', options, 'relist-todoist', 'zip'),
+    name: fileName('todoist', options, 'outdo-todoist', 'zip'),
     mimeType: 'application/zip',
     content: archive,
   }
