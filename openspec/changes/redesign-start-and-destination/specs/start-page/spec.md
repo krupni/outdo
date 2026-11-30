@@ -49,7 +49,7 @@ description of what it is for.
 
 ### Requirement: Privacy and cost statements
 The start page SHALL state that the app runs in the browser without a
-server of the project, collects no analytics, sets no cookies of its own,
+server of the project, collects at most cookieless visit counts, sets no cookies of its own,
 only reads from Microsoft, keeps sign-in only for the browser session, and
 is free and open source with a link to the source code.
 

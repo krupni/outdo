@@ -7,11 +7,14 @@ context: |
 
   Hard constraints:
   - Runs entirely in the user's browser. There is NO backend of ours: no
-    proxy, no database, no serverless functions, no analytics, no telemetry.
+    proxy, no database, no serverless functions, no telemetry. The only
+    analytics allowed is opt-in, cookieless page-view counting (Cloudflare
+    Web Analytics) in deployments built with a token (ADR 0014).
     The app is a static bundle that can be hosted on GitHub Pages or opened
     from a local build.
   - The only network destinations allowed at runtime are Microsoft identity
-    and Graph, and Google identity and Tasks API endpoints. Every new
+    and Graph, Google identity and Tasks API endpoints, and, only in builds
+    with an analytics token, Cloudflare Web Analytics (ADR 0014). Every new
     destination must be justified in the change's design.md and added to the
     Content Security Policy explicitly.
   - OAuth tokens live in memory or sessionStorage only and are never

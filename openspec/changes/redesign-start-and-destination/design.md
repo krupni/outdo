@@ -93,7 +93,7 @@ UI. `ConnectGoogle` stays the placeholder it is today.
    Sheets"). Not interactive here: choosing happens after sign-in.
 3. **Trust** — four items with icons: *Runs in your browser* (no server of
    ours; tasks go from Microsoft to your device or to Google), *No
-   tracking* (no analytics, no ads, no cookies set by OutDo),
+   tracking* (no analytics, no ads, no cookies set by OutDo; since ADR 0014: "No cookies, no ads" with cookieless visit counts),
    *Read-only and temporary* (only permission to read tasks; sign-in ends
    when you close the tab), *Free and open source* (MIT, link to source).
 4. **How it works** — 1 Connect Microsoft, 2 Pick lists and where they go,

@@ -1,7 +1,9 @@
 # Architecture
 
 OutDo is a static single-page app. All work happens in the browser: it reads
-from Microsoft Graph and writes to the Google Tasks API directly. This
+from Microsoft Graph and writes to the Google Tasks API directly. Hosted
+builds made with an analytics token also load Cloudflare's cookieless
+page-view beacon (ADR 0014); nothing else leaves the browser. This
 document describes how the code is organized. The reasoning behind each
 choice is in the [decision records](adr/).
 
@@ -64,6 +66,7 @@ src/
     export/        in-place file export (useExport, ExportStatus)
     google/        Google path: GoogleFlow (one MigrationSession), ConnectGoogle, Review, Migrate, Report
     waits.ts       WaitNotices: "waiting before trying again" from the HTTP clients (WaitBanner)
+    analytics.ts   optional Cloudflare Web Analytics beacon, only with a token (ADR 0014)
     testing/       UI-only fakes (e.g. Microsoft sign-in)
     layout/, theme/, destinations.ts, strings.ts, config.ts
   components/ui/   shadcn/ui components (generated, owned by the repo)
@@ -125,12 +128,12 @@ reload during a write is resolved the same way.
 
 ## Testing
 
-| Layer       | How                                                   | Where                           |
-| ----------- | ----------------------------------------------------- | ------------------------------- |
-| Domain      | table-driven unit tests, no mocks                     | next to the code, `*.test.ts`   |
-| Engine      | in-memory fake adapters                               | `src/core/engine/*.test.ts`     |
-| Adapters    | MSW with recorded, anonymized API responses           | `src/providers/**/__fixtures__` |
-| UI          | Testing Library, engine replaced by a fake            | `src/app/**/*.test.tsx`         |
-| Whole build | `pnpm smoke`: real Chrome, CSP and same-origin checks | `scripts/smoke.ts`              |
+| Layer       | How                                                                                                  | Where                           |
+| ----------- | ---------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Domain      | table-driven unit tests, no mocks                                                                    | next to the code, `*.test.ts`   |
+| Engine      | in-memory fake adapters                                                                              | `src/core/engine/*.test.ts`     |
+| Adapters    | MSW with recorded, anonymized API responses                                                          | `src/providers/**/__fixtures__` |
+| UI          | Testing Library, engine replaced by a fake                                                           | `src/app/**/*.test.tsx`         |
+| Whole build | `pnpm smoke`: real Chrome, CSP and same-origin checks (Cloudflare only if the build's CSP allows it) | `scripts/smoke.ts`              |
 
 Fixtures must never contain real task content or account data.

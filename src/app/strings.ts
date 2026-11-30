@@ -2,7 +2,7 @@
  * All user-facing copy lives here so the UI can be translated later.
  *
  * The privacy claims under `privacy` and `start.trust` describe what the code
- * does today (no server, no analytics, no cookies set by OutDo, read-only
+ * does today (no server, no cookies set by OutDo, only anonymous page-view counts, read-only
  * Microsoft access, session-only sign-in). Keep them true: Flow.test.tsx runs
  * the flow with the real Graph client and checks that no cookie is set and
  * every request goes to an allowlisted origin. MSAL itself is not part of
@@ -14,7 +14,7 @@ const RETIREMENT_DAY = '30 June 2027'
 export const strings = {
   appName: 'OutDo',
   tagline: 'Take your Microsoft To Do tasks anywhere',
-  privacy: 'Runs in your browser. No server, no tracking.',
+  privacy: 'Runs in your browser. No server, no cookies.',
   sourceLink: 'Source code',
   privacyLink: 'Privacy',
   termsLink: 'Terms',
@@ -86,8 +86,8 @@ export const strings = {
         text: 'OutDo has no server. Tasks go from Microsoft straight to your device or to Google.',
       },
       tracking: {
-        title: 'No tracking',
-        text: 'No analytics, no ads, and no cookies set by OutDo.',
+        title: 'No cookies, no ads',
+        text: 'Visits are counted without cookies using Cloudflare Web Analytics. Your tasks and accounts are never part of it.',
       },
       readOnly: {
         title: 'Read-only and temporary',

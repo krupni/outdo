@@ -20,7 +20,7 @@ the very things that decide whether someone trusts it with their tasks.
   - every destination at a glance: Google Tasks, CSV, JSON, Markdown,
     iCalendar and Todoist CSV;
   - trust points: runs in your browser with no server of ours, no
-    analytics and no cookies set by OutDo, read-only access to Microsoft,
+    analytics (since ADR 0014: cookieless visit counts on the hosted site) and no cookies set by OutDo, read-only access to Microsoft,
     free and open source (with the source link);
   - a three-step "How it works" and a short FAQ.
 - **One screen to choose lists and destination.** After connecting, the

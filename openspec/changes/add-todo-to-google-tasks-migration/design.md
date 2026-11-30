@@ -236,7 +236,8 @@ accident. `docs/self-hosting.md` walks through both registrations
 - [Large accounts hit Google's daily quota] → Show estimated request count in
   review; journal makes continuing the next day safe.
 - [Third-party GIS script runs in our origin] → Pinned to Google's official
-  URL in CSP; no other third-party script allowed.
+  URL in CSP; no other third-party script allowed (except the optional
+  Cloudflare beacon of `add-visit-analytics`, ADR 0014).
 - [Duplicate detection by fingerprint could match a pre-existing identical
   task when merging into an existing list] → Fingerprint lookup is limited to
   tasks created after the run started.

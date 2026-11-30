@@ -48,3 +48,6 @@ None.
 
 `privacy.html`, `terms.html`, `src/legal.tsx`, `src/app/legal/*`,
 `src/app/layout/AppShell.tsx`, `vite.config.ts` (two inputs), README.
+
+> Note (later): the hosted site may count page views without cookies
+> (Cloudflare Web Analytics, ADR 0014, `add-visit-analytics`).

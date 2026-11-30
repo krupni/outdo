@@ -65,6 +65,12 @@ On GitHub Actions, set `VITE_MS_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` as
 repository **variables**; the deploy workflow passes them to the build, so
 forks never deploy with someone else's IDs.
 
+**Visit statistics (optional).** To count page views with Cloudflare Web
+Analytics (cookieless), add your site under Cloudflare → Web Analytics →
+_Add a site_ (JS snippet, no DNS change), and set its token as the
+repository variable `VITE_CF_ANALYTICS_TOKEN`. Without it the build has no
+analytics and its CSP no Cloudflare origins (ADR 0014).
+
 **Custom (sub)domain on GitHub Pages**, e.g. `outdo.example.com`:
 
 1. DNS: a `CNAME` record from the subdomain to `<owner>.github.io`.

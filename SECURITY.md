@@ -19,7 +19,10 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
   allows the app's own origin plus the Microsoft/Google endpoints listed in
   [`csp.config.ts`](csp.config.ts). Scripts are limited to `'self'` plus
   Google Identity Services (`https://accounts.google.com`), which is loaded
-  only when you open the Google step; inline scripts and `eval` are blocked.
+  only when you open the Google step, and, in builds made with
+  `VITE_CF_ANALYTICS_TOKEN`, Cloudflare's Web Analytics beacon
+  (`https://static.cloudflareinsights.com`); inline scripts and `eval` are
+  blocked.
 - **Tokens** are kept in memory or `sessionStorage` only, never persisted
   beyond the browser session.
 - **Exports** are built in the browser and handed straight to the browser's
@@ -30,13 +33,24 @@ Useful to include: affected version or commit, steps to reproduce, and impact.
 
 ### Known limitations
 
+- **Visit statistics on the hosted site.** Builds made with
+  `VITE_CF_ANALYTICS_TOKEN` load Cloudflare's Web Analytics beacon from
+  `static.cloudflareinsights.com` (allowed in the CSP only in those builds).
+  It counts page views without cookies, and OutDo sends it no task or
+  account data. It cannot be pinned with Subresource Integrity. Like any
+  script in the page, it could read what the page shows (task titles) and
+  the Microsoft token cache in `sessionStorage`, and talk to the origins the
+  CSP allows. OutDo trusts Cloudflare here as the operator's analytics
+  provider.
+
 - **Google's sign-in script runs in the page.** Google Identity Services is
   loaded from `accounts.google.com` when you open the Google step, and it
   cannot be pinned with Subresource Integrity because Google updates it in
   place. Like any script in the page, it could read what the page shows
   (task titles) and the Microsoft token cache in `sessionStorage`, and talk
   to the origins the CSP allows. OutDo trusts Google here as the identity
-  provider you are signing in to; it is the only third-party script.
+  provider you are signing in to; besides the optional Cloudflare beacon,
+  it is the only third-party script.
 
 - On GitHub Pages the CSP is delivered as a `<meta>` tag because Pages cannot
   set response headers. Meta-tag CSP cannot set `frame-ancestors` (clickjacking

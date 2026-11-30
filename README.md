@@ -15,7 +15,8 @@ Todoist CSV.
 ## Why OutDo
 
 - **Nothing leaves your browser** except calls to Microsoft and Google
-  themselves. No server, no database, no analytics.
+  themselves. No server, no database, no cookies; the hosted site only counts
+  page views without cookies (Cloudflare Web Analytics).
 - **Read-only** access to Microsoft To Do — your source data is never changed.
 - **Review before you migrate** — see exactly what will be copied and what
   Google Tasks can't represent (recurrence, reminders, importance are kept as
@@ -65,7 +66,9 @@ Todoist CSV.
 
 ## Privacy
 
-- **No server, no analytics, no cookies set by OutDo.** The page talks only
+- **No server, no cookies set by OutDo.** The hosted site counts page views
+  with Cloudflare Web Analytics (cookieless, no task or account data), only
+  when built with `VITE_CF_ANALYTICS_TOKEN` (ADR 0014). Otherwise the page talks only
   to Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`) and
   Google (`accounts.google.com`, `oauth2.googleapis.com` for revoking on
   Disconnect, `openidconnect.googleapis.com`, `tasks.googleapis.com`); the

@@ -11,7 +11,7 @@ from every page, stating only what OutDo actually does.
 The site SHALL serve a privacy policy at `privacy.html` under its base path,
 stating what data OutDo accesses and why, that it has no server and does not
 collect, sell or share data, what is kept in the browser, that it sets no
-cookies and uses no analytics, how to revoke access, that its use of Google
+cookies and which visit statistics it collects, if any, how to revoke access, that its use of Google
 API data follows the Google API Services User Data Policy including the
 Limited Use requirements, and how to get in touch.
 

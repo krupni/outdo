@@ -68,3 +68,6 @@ None.
   primitives, class-variance-authority, clsx, tailwind-merge, lucide-react),
   vitest, @testing-library/react, @biomejs/biome, @fission-ai/openspec.
 - Hosting: GitHub Pages for the repository.
+
+> Note (later): the hosted site may count page views without cookies
+> (Cloudflare Web Analytics, ADR 0014, `add-visit-analytics`).

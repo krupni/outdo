@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_MS_CLIENT_ID?: string
   /** Google OAuth client id (Web application); Google Tasks is off without it. */
   readonly VITE_GOOGLE_CLIENT_ID?: string
+  /** Cloudflare Web Analytics site token; no token, no analytics (ADR 0014). */
+  readonly VITE_CF_ANALYTICS_TOKEN?: string
 }
 
 interface ImportMeta {

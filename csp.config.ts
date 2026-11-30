@@ -51,9 +51,32 @@ const extraSources: Partial<Record<FetchDirective, readonly string[]>> = {
   'style-src': ["'unsafe-inline'"],
 }
 
-export function buildCsp(origins: Record<FetchDirective, readonly string[]> = allowedOrigins) {
+/** Cloudflare Web Analytics site tokens are 32 hex characters (ADR 0014). */
+export function isAnalyticsToken(token: unknown): token is string {
+  return typeof token === 'string' && /^[0-9a-f]{32}$/i.test(token)
+}
+
+/**
+ * Cloudflare Web Analytics (ADR 0014, add-visit-analytics): only in builds
+ * made with VITE_CF_ANALYTICS_TOKEN. Beacon script, and the page-view report.
+ */
+export const analyticsOrigins: Partial<Record<FetchDirective, readonly string[]>> = {
+  'script-src': ['https://static.cloudflareinsights.com'],
+  'connect-src': ['https://cloudflareinsights.com'],
+}
+
+export function buildCsp(
+  origins: Record<FetchDirective, readonly string[]> = allowedOrigins,
+  { analytics = false }: { analytics?: boolean } = {},
+) {
   const fetchDirectives = (Object.keys(origins) as FetchDirective[]).map((name) =>
-    [name, "'self'", ...(extraSources[name] ?? []), ...origins[name]].join(' '),
+    [
+      name,
+      "'self'",
+      ...(extraSources[name] ?? []),
+      ...origins[name],
+      ...(analytics ? (analyticsOrigins[name] ?? []) : []),
+    ].join(' '),
   )
   return [
     "default-src 'self'",

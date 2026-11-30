@@ -55,15 +55,17 @@ export const PRIVACY: LegalDocument = {
       heading: 'How long data is kept',
       paragraphs: [
         'Sign-in tokens: until you close the tab. Resume IDs: until you click "Forget previous migrations" or clear site data. Theme: until you clear site data.',
-        'OutDo keeps nothing on any server. Tasks you copy live in your Google Tasks, and files you download are yours; delete them there whenever you like.',
+        'OutDo keeps nothing on any server. Visit statistics are kept by Cloudflare under its own policy. Tasks you copy live in your Google Tasks, and files you download are yours; delete them there whenever you like.',
       ],
     },
     {
-      heading: 'No tracking',
+      heading: 'Visit statistics and cookies',
       paragraphs: [
-        'OutDo sets no cookies and uses no analytics, ads or third-party trackers. The Microsoft and Google sign-in windows are their pages and follow their own policies.',
+        'The public OutDo website counts page views with Cloudflare Web Analytics. It sets no cookies and builds no profile of you. Cloudflare receives the page address, the referring site, your browser and device type, page-load timing, and your IP address (used to derive your country). OutDo sends it no tasks, lists or account details.',
+        'OutDo sets no cookies and shows no ads. The Microsoft and Google sign-in windows are their pages and follow their own policies.',
       ],
       links: [
+        { label: 'Cloudflare Privacy Policy', href: 'https://www.cloudflare.com/privacypolicy/' },
         {
           label: 'Microsoft Privacy Statement',
           href: 'https://privacy.microsoft.com/privacystatement',

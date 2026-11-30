@@ -21,9 +21,13 @@ regressions. You never edit files; you report findings.
 
 - **Network.** Every `fetch`, script, iframe, image or font URL targets an
   origin present in `csp.config.ts`, and every origin added there is
-  justified in an accepted change's `design.md`. No analytics, telemetry,
-  error trackers, CDNs or web fonts from third parties.
-- **CSP.** `script-src` stays `'self'` plus documented identity origins; no
+  justified in an accepted change's `design.md`. No telemetry, error
+  trackers, CDNs or web fonts from third parties. The only analytics is
+  Cloudflare Web Analytics page views, loaded only in builds with
+  `VITE_CF_ANALYTICS_TOKEN` (ADR 0014); it must never receive task, list or
+  account data or custom events.
+- **CSP.** `script-src` stays `'self'` plus documented identity origins and,
+  only in builds with an analytics token, `static.cloudflareinsights.com`; no
   `'unsafe-eval'`, no inline scripts, no `'unsafe-inline'` for scripts.
 - **Tokens.** OAuth tokens live in memory or `sessionStorage` only, never in
   `localStorage`, IndexedDB, cookies, URLs, logs or error messages.

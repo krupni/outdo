@@ -36,16 +36,17 @@ the app's own origin plus origins explicitly added by an accepted change.
 
 ### Requirement: No third-party assets
 The app SHALL NOT load fonts, stylesheets, scripts or images from third-party
-origins, except identity-provider scripts explicitly allowed by an accepted
-change.
+origins, except identity-provider scripts and the optional visit-statistics
+beacon explicitly allowed by an accepted change.
 
 #### Scenario: First load network activity
 - **WHEN** a user opens the app for the first time and has not signed in to any provider
-- **THEN** every network request made by the page targets the app's own origin
+- **THEN** every network request made by the page targets the app's own origin, or the visit-statistics origins when the build enables them
 
 ### Requirement: No telemetry
-The app SHALL NOT collect analytics, usage metrics, error reports or any other
-telemetry, and SHALL NOT include third-party tracking code.
+The app SHALL NOT collect usage metrics, error reports or any other telemetry,
+and SHALL NOT include tracking code, except the opt-in cookieless page-view
+counter of the "Optional visit statistics" requirement.
 
 #### Scenario: Error in the app
 - **WHEN** an unexpected error occurs in the app

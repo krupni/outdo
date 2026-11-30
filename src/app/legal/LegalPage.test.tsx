@@ -13,7 +13,9 @@ describe('legal pages (task 1.1)', () => {
     expect(
       screen.getByRole('link', { name: 'Google API Services User Data Policy' }),
     ).toHaveAttribute('href', 'https://developers.google.com/terms/api-services-user-data-policy')
-    expect(screen.getByText(/sets no cookies/)).toBeInTheDocument()
+    expect(screen.getAllByText(/sets no cookies/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Cloudflare Web Analytics/)).toHaveTextContent(/sends it no tasks/)
+    expect(screen.getByRole('link', { name: 'Cloudflare Privacy Policy' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'GitHub issues' })).toHaveAttribute(
       'href',
       `${SOURCE_URL.replace(/\/$/, '')}/issues`,
