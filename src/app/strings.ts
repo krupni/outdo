@@ -14,14 +14,12 @@ const RETIREMENT_DAY = '30 June 2027'
 export const strings = {
   appName: 'OutDo',
   tagline: 'Take your Microsoft To Do tasks anywhere',
-  privacy:
-    'Your data is processed only in this browser. OutDo has no server: tasks go straight from Microsoft to your device or to Google.',
+  privacy: 'Runs in your browser. No server, no tracking.',
   sourceLink: 'Source code',
   privacyLink: 'Privacy',
   termsLink: 'Terms',
   footerNav: 'Site',
-  footerLicense: 'Free and open source under the MIT license.',
-  footerDisclaimer: 'Not affiliated with Microsoft or Google.',
+  footerFinePrint: 'Open source (MIT) · Not affiliated with Microsoft or Google',
   steps: {
     label: 'Google Tasks steps',
     connectGoogle: 'Connect Google',
