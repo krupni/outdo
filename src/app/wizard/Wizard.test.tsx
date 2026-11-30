@@ -26,7 +26,7 @@ describe('Wizard (task 6.1)', () => {
   it('goes from the start page to the lists and back on disconnect', async () => {
     render(<App services={services()} />)
     expect(screen.getByRole('heading', { level: 1, name: strings.start.headline })).toBeVisible()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: strings.steps.label })).not.toBeInTheDocument()
 
     await connect()
     const heading = await screen.findByRole('heading', { level: 1, name: strings.choose.title })
@@ -50,7 +50,7 @@ describe('Wizard (task 6.1)', () => {
     await screen.findByText(strings.chooseLists.summary(1, 0))
     await userEvent.click(screen.getByRole('button', { name: strings.choose.download('CSV') }))
     await screen.findByRole('status')
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: strings.steps.label })).not.toBeInTheDocument()
   })
 
   it('shows the Google steps with connect Google current (spec: Google path)', async () => {

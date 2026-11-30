@@ -21,7 +21,7 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
     expect(screen.getByRole('heading', { level: 1, name: t.headline })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: strings.microsoft.connect })).toBeEnabled()
     expect(screen.getByText(t.readOnly)).toBeInTheDocument()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: strings.steps.label })).not.toBeInTheDocument()
   })
 
   it('reports the account after signing in', async () => {

@@ -36,7 +36,9 @@ Work or school accounts may need an administrator to approve the app
    project (or pick one).
 2. **APIs & Services** → **Library** → enable **Google Tasks API**.
 3. **Google Auth Platform** (OAuth consent screen): app name, support email,
-   and the scopes `openid`, `email` and `https://www.googleapis.com/auth/tasks`.
+   the scopes `openid`, `email` and `https://www.googleapis.com/auth/tasks`,
+   and the links `<origin><base>privacy.html` (privacy policy) and
+   `<origin><base>terms.html` (terms of service).
    While the app is in _Testing_, add your own Google account under **Test
    users**.
 4. **Clients** → **Create client** → type **Web application**.

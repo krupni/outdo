@@ -17,6 +17,9 @@ export const strings = {
   privacy:
     'Your data is processed only in this browser. OutDo has no server: tasks go straight from Microsoft to your device or to Google.',
   sourceLink: 'Source code',
+  privacyLink: 'Privacy',
+  termsLink: 'Terms',
+  footerNav: 'Site',
   steps: {
     label: 'Google Tasks steps',
     connectGoogle: 'Connect Google',

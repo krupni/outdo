@@ -22,6 +22,9 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         // MSAL 5 redirect bridge for popup sign-in (see src/redirect-bridge.ts).
         redirect: fileURLToPath(new URL('./redirect.html', import.meta.url)),
+        // Privacy policy and terms of service (src/legal.tsx).
+        privacy: fileURLToPath(new URL('./privacy.html', import.meta.url)),
+        terms: fileURLToPath(new URL('./terms.html', import.meta.url)),
       },
     },
   },
