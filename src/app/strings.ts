@@ -21,8 +21,8 @@ export const strings = {
     label: 'Google Tasks steps',
     connectGoogle: 'Connect Google',
     review: 'Review',
-    migrate: 'Migrate',
-    report: 'Report',
+    migrate: 'Copy tasks',
+    report: 'Done',
   },
   destinations: {
     google: {
@@ -206,7 +206,7 @@ export const strings = {
   connectGoogle: {
     title: 'Connect Google Tasks',
     description:
-      'OutDo asks Google for access to your task lists and your email address, nothing else. OutDo forgets the access when you close this tab; Disconnect also revokes it with Google.',
+      'We only ask for access to your Google Tasks and email address. Closing this tab signs you out, and clicking Disconnect removes access completely.',
     connect: 'Connect Google',
     connecting: 'Waiting for the Google window…',
     loading: 'Loading Google sign-in…',
