@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { isProviderError, type ListMapping, mapLists, type SourceList } from '@/core/domain'
-import { MigrationSession } from '@/core/engine'
+import { type ItemError, MigrationSession, toItemError } from '@/core/engine'
 import type { Account } from '@/core/ports'
 import { type Step, Stepper } from '../layout/Stepper'
 import { useServices } from '../services'
@@ -37,7 +37,8 @@ export function GoogleFlow(props: GoogleFlowProps) {
   const [session, setSession] = useState<MigrationSession>()
   const [mappings, setMappings] = useState<ListMapping[]>([])
   const [options, setOptions] = useState<ReviewOptions>({ subtasks: true, keepDetails: true })
-  const [prepareError, setPrepareError] = useState(false)
+  /** Why reading the existing Google lists failed, if it did. */
+  const [prepareError, setPrepareError] = useState<ItemError>()
   const [preparing, setPreparing] = useState(false)
   /** Id of the account a review is being prepared for; stale results are dropped. */
   const accountRef = useRef(account?.id)
@@ -48,7 +49,7 @@ export function GoogleFlow(props: GoogleFlowProps) {
 
   const review = async (googleAccount: Account) => {
     if (!tasksWriter || !todoReader || !journal || !clock || preparing) return
-    setPrepareError(false)
+    setPrepareError(undefined)
     setPreparing(true)
     try {
       const existing = await tasksWriter.listTaskLists()
@@ -67,7 +68,7 @@ export function GoogleFlow(props: GoogleFlowProps) {
       void load(s, maps, options)
     } catch (error) {
       if (accountRef.current !== googleAccount.id) return
-      setPrepareError(true)
+      setPrepareError(toItemError(error))
       // Expired or revoked Google access: show the connect button again.
       if (isProviderError(error) && error.kind === 'auth') changeAccount(undefined)
     } finally {
@@ -112,7 +113,7 @@ interface BodyProps extends GoogleFlowProps {
   session: MigrationSession | undefined
   mappings: ListMapping[]
   options: ReviewOptions
-  prepareError: boolean
+  prepareError: ItemError | undefined
   preparing: boolean
   onAccountChange: (account: Account | undefined) => void
   onReview: (account: Account) => void

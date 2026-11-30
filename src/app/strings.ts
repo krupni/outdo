@@ -216,6 +216,10 @@ export const strings = {
     disconnect: 'Disconnect',
     continue: 'Review the migration',
     listsFailed: 'Your Google task lists could not be read. Try again.',
+    listsFailedStatus: (status: number) =>
+      `Your Google task lists could not be read (Google answered ${status}). Try again.`,
+    tasksApiOff:
+      'Google refused access to Google Tasks (403). If you run your own copy of OutDo, enable the Google Tasks API in your Google Cloud project, then try again.',
     network: 'Google could not be reached. Check your connection and try again.',
     tasksRequired:
       'OutDo needs access to Google Tasks to copy your tasks. Please allow it in the Google window.',

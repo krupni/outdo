@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { isProviderError } from '@/core/domain'
+import type { ItemError } from '@/core/engine'
 import type { Account } from '@/core/ports'
 import { useServices } from '../services'
 import { strings } from '../strings'
@@ -25,8 +26,8 @@ interface ConnectGoogleProps {
   onAccountChange: (account: Account | undefined) => void
   onContinue: (account: Account) => void
   onBack: () => void
-  /** Reading the existing Google lists failed. */
-  listsFailed?: boolean
+  /** Why reading the existing Google lists failed, if it did. */
+  listsFailed?: ItemError | undefined
   /** The review is being prepared (Continue is disabled meanwhile). */
   continuing?: boolean
   headingRef?: RefObject<HTMLHeadingElement | null>
@@ -149,7 +150,7 @@ export function ConnectGoogle(props: ConnectGoogleProps) {
         )}
         {props.listsFailed && (
           <Alert variant="destructive">
-            <AlertDescription>{t.listsFailed}</AlertDescription>
+            <AlertDescription>{listsMessage(props.listsFailed)}</AlertDescription>
           </Alert>
         )}
         <div className="flex justify-between gap-3">
@@ -170,4 +171,12 @@ export function ConnectGoogle(props: ConnectGoogleProps) {
       </CardContent>
     </Card>
   )
+}
+
+/** Says why the Google lists could not be read, with the one fix that usually helps. */
+function listsMessage(error: ItemError): string {
+  if (error.kind === 'transient') return t.network
+  if (error.kind === 'permanent' && error.status === 403) return t.tasksApiOff
+  if (error.status) return t.listsFailedStatus(error.status)
+  return t.listsFailed
 }

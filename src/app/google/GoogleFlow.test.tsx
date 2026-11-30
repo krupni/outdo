@@ -138,6 +138,16 @@ describe('Connect Google (task 6.4)', () => {
     expect(current()).toBe(`1${t.steps.connectGoogle}`)
   })
 
+  it('explains a 403 from Google Tasks (API not enabled) instead of a vague error', async () => {
+    const { writer } = setup()
+    writer.listTaskLists = async () => {
+      throw new ProviderError('permanent', 'denied', { provider: 'google', status: 403 })
+    }
+    await connect()
+    await userEvent.click(await screen.findByRole('button', { name: t.connectGoogle.continue }))
+    expect(await screen.findByText(t.connectGoogle.tasksApiOff)).toBeInTheDocument()
+  })
+
   it('disconnects and revokes (spec: disconnect)', async () => {
     const { google } = setup()
     await connect()
