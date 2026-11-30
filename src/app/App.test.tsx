@@ -13,11 +13,10 @@ describe('App shell', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
   })
 
-  it('renders the wizard with only the first step active', () => {
+  it('opens on the start page without a step indicator', () => {
     render(<App />)
-    const steps = screen.getAllByRole('listitem')
-    expect(steps).toHaveLength(6)
-    expect(steps[0]).toHaveAttribute('aria-current', 'step')
-    for (const step of steps.slice(1)) expect(step).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('heading', { level: 1, name: strings.start.headline })).toBeVisible()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.getByText(strings.microsoft.notConfigured)).toBeInTheDocument()
   })
 })

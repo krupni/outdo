@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { strings } from '../strings'
 
 export interface Step {
   id: string
@@ -13,7 +14,7 @@ interface StepperProps {
 
 export function Stepper({ steps, current }: StepperProps) {
   return (
-    <nav aria-label="Migration steps">
+    <nav aria-label={strings.steps.label}>
       <ol className="flex flex-wrap gap-x-6 gap-y-3">
         {steps.map((step, index) => {
           const state = index < current ? 'done' : index === current ? 'current' : 'upcoming'

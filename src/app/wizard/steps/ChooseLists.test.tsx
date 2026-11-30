@@ -1,14 +1,16 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { ProviderError, type SourceList, type SourceTask } from '@/core/domain'
+import { type ExportFile, ProviderError, type SourceList, type SourceTask } from '@/core/domain'
 import { Discovery } from '@/core/engine'
 import { deferred, FakeSourceReader } from '@/core/testing/fakes'
+import type { DestinationId } from '../../destinations'
 import { strings } from '../../strings'
 import { ChooseLists, type ListSelection } from './ChooseLists'
 
 const t = strings.chooseLists
+const c = strings.choose
 
 const list = (
   id: string,
@@ -45,27 +47,45 @@ const tasks = {
 
 function Harness({
   reader,
-  onContinue = () => {},
+  onContinueToGoogle = () => {},
+  onDisconnect = () => {},
+  googleAvailable = true,
+  initialDestination = 'google',
+  save = () => {},
 }: {
   reader: FakeSourceReader
-  onContinue?: () => void
+  onContinueToGoogle?: () => void
+  onDisconnect?: () => void
+  googleAvailable?: boolean
+  initialDestination?: DestinationId
+  save?: (file: ExportFile) => void
 }) {
   const [discovery] = useState(() => new Discovery(reader))
   const [selection, setSelection] = useState<ListSelection>({
     chosen: new Map(),
     includeCompleted: true,
   })
+  const [destination, setDestination] = useState<DestinationId>(initialDestination)
   return (
     <ChooseLists
       discovery={discovery}
+      reader={reader}
+      account={{ id: 'a1', label: 'anna@example.com' }}
       selection={selection}
       onSelectionChange={setSelection}
+      destination={destination}
+      onDestinationChange={setDestination}
+      googleAvailable={googleAvailable}
+      onContinueToGoogle={onContinueToGoogle}
+      onDisconnect={onDisconnect}
       onReconnect={() => {}}
-      onBack={() => {}}
-      onContinue={onContinue}
+      exportOptions={{ save, timeZone: 'Europe/Berlin' }}
     />
   )
 }
+
+const continueButton = () => screen.getByRole('button', { name: c.continueToGoogle })
+const radio = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) })
 
 const row = (name: string) => {
   const item = screen.getByText(name).closest('li')
@@ -93,9 +113,9 @@ describe('ChooseLists', () => {
     expect(screen.getByText(t.summary(2, 3))).toBeInTheDocument()
   })
 
-  it('selects all, then none, and blocks Continue without a selection', async () => {
+  it('selects all, then none, and blocks the main action without a selection (spec: nothing selected)', async () => {
     const onContinue = vi.fn()
-    render(<Harness reader={new FakeSourceReader(lists, tasks)} onContinue={onContinue} />)
+    render(<Harness reader={new FakeSourceReader(lists, tasks)} onContinueToGoogle={onContinue} />)
     await screen.findByText(t.summary(2, 4))
 
     await userEvent.click(screen.getByRole('button', { name: t.selectAll }))
@@ -103,10 +123,10 @@ describe('ChooseLists', () => {
 
     await userEvent.click(screen.getByRole('button', { name: t.selectNone }))
     expect(screen.getByText(t.noneSelected)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: strings.wizard.continue })).toBeDisabled()
+    expect(continueButton()).toBeDisabled()
 
     await userEvent.click(row('Groceries').getByRole('checkbox'))
-    await userEvent.click(screen.getByRole('button', { name: strings.wizard.continue }))
+    await userEvent.click(continueButton())
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
@@ -129,7 +149,7 @@ describe('ChooseLists', () => {
     expect(row('Groceries').getByRole('checkbox')).toBeChecked()
   })
 
-  it('lets the user choose while counting, and waits for the chosen lists before Continue', async () => {
+  it('lets the user choose while counting, and waits for the chosen lists before continuing to Google', async () => {
     const reader = new FakeSourceReader(lists, tasks)
     const original = reader.countTasks.bind(reader)
     const slow = deferred()
@@ -142,11 +162,149 @@ describe('ChooseLists', () => {
     expect(row('Groceries').getByRole('checkbox')).toBeEnabled()
     expect(row('Groceries').getByRole('checkbox')).toBeChecked()
     expect(screen.getByText(t.waitingForCounts)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: strings.wizard.continue })).toBeDisabled()
+    expect(continueButton()).toBeDisabled()
 
     slow.resolve()
     expect(await screen.findByText(t.summary(2, 4))).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: strings.wizard.continue })).toBeEnabled()
+    expect(continueButton()).toBeEnabled()
     expect(screen.queryByText(t.progress(2, 3))).not.toBeInTheDocument()
+  })
+
+  it('shows the account and disconnects (spec: disconnect)', async () => {
+    const onDisconnect = vi.fn()
+    render(<Harness reader={new FakeSourceReader(lists, tasks)} onDisconnect={onDisconnect} />)
+    expect(screen.getByText('anna@example.com')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: strings.microsoft.disconnect }))
+    expect(onDisconnect).toHaveBeenCalledOnce()
+  })
+})
+
+describe('Destination choice (tasks 5.1–5.3)', () => {
+  const renderFile = (props: Partial<Parameters<typeof Harness>[0]> = {}) =>
+    render(
+      <Harness
+        reader={new FakeSourceReader(lists, tasks)}
+        initialDestination="csv"
+        googleAvailable={false}
+        {...props}
+      />,
+    )
+
+  it('offers six destinations with hints, CSV chosen (spec: default destination)', async () => {
+    renderFile()
+    await screen.findByText(t.summary(2, 4))
+    const group = screen.getByRole('group', { name: c.destinationTitle })
+    expect(within(group).getAllByRole('radio')).toHaveLength(6)
+    expect(radio('CSV')).toBeChecked()
+    expect(radio('Todoist CSV')).toHaveAccessibleDescription(strings.destinations.todoist.hint)
+    expect(screen.getByRole('button', { name: c.download('CSV') })).toBeEnabled()
+  })
+
+  it('disables Google with the reason when it is not configured (spec: Google not configured)', () => {
+    renderFile()
+    expect(radio('Google Tasks')).toBeDisabled()
+    expect(radio('Google Tasks')).toHaveAccessibleDescription(
+      strings.destinations.google.unavailable,
+    )
+  })
+
+  it('moves the choice with arrow keys and the label follows (spec: keyboard choice)', async () => {
+    renderFile()
+    await screen.findByText(t.summary(2, 4))
+    radio('CSV').focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(radio('JSON')).toBeChecked()
+    expect(screen.getByRole('button', { name: c.download('JSON') })).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(radio('Markdown')).toBeChecked()
+    expect(screen.getByRole('button', { name: c.download('Markdown') })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['iCalendar', 'iCalendar'],
+    ['Todoist CSV', 'Todoist CSV'],
+  ])('labels the action for %s', async (name, short) => {
+    renderFile()
+    await userEvent.click(radio(name))
+    expect(screen.getByRole('button', { name: c.download(short) })).toBeInTheDocument()
+  })
+
+  it('labels the action for Google when it is available', async () => {
+    renderFile({ googleAvailable: true })
+    await userEvent.click(radio('Google Tasks'))
+    expect(continueButton()).toBeInTheDocument()
+  })
+
+  it('downloads in place, keeps the lists and downloads another format (spec: export in place)', async () => {
+    const save = vi.fn((_file: ExportFile) => {})
+    renderFile({ save })
+    await screen.findByText(t.summary(2, 4))
+
+    await userEvent.click(screen.getByRole('button', { name: c.download('CSV') }))
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent(/^Saved relist-microsoft-todo-.*\.csv\./)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(row('Tasks').getByRole('checkbox')).toBeChecked()
+
+    await userEvent.click(radio('Markdown'))
+    await userEvent.click(screen.getByRole('button', { name: c.download('Markdown') }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    const markdown = save.mock.calls[1]?.[0]
+    expect(markdown?.name).toMatch(/\.md$/)
+    expect(markdown?.content).toContain('Tasks')
+    expect(markdown?.content).toContain('Groceries')
+    expect(markdown?.content).not.toContain('Flagged')
+  })
+
+  it('locks lists and destination while the download runs', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    const gate = deferred()
+    const read = reader.readTasks.bind(reader)
+    reader.readTasks = async (id) => {
+      await gate.promise
+      return read(id)
+    }
+    const save = vi.fn()
+    renderFile({ reader, save })
+    await screen.findByText(t.summary(2, 4))
+
+    await userEvent.click(screen.getByRole('button', { name: c.download('CSV') }))
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument()
+    expect(radio('JSON')).toBeDisabled()
+    expect(row('Tasks').getByRole('checkbox')).toBeDisabled()
+    expect(screen.getByRole('button', { name: c.download('CSV') })).toBeDisabled()
+
+    gate.resolve()
+    await screen.findByRole('status')
+    expect(radio('JSON')).toBeEnabled()
+    expect(save).toHaveBeenCalledOnce()
+  })
+
+  it('names a list that fails during the download (spec: read failure)', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    const read = reader.readTasks.bind(reader)
+    reader.readTasks = async (id) => {
+      if (id === 'L2') throw new ProviderError('transient', 'down', { provider: 'microsoft' })
+      return read(id)
+    }
+    const save = vi.fn()
+    renderFile({ reader, save })
+    await screen.findByText(t.summary(2, 4))
+    await userEvent.click(screen.getByRole('button', { name: c.download('CSV') }))
+    expect(await screen.findByText(strings.export.failed('Groceries'))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.export.retry })).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('offers to sign in again when the session expired (spec: session expired)', async () => {
+    const reader = new FakeSourceReader(lists, tasks)
+    reader.readTasks = async () => {
+      throw new ProviderError('auth', 'expired', { provider: 'microsoft', status: 401 })
+    }
+    renderFile({ reader })
+    await screen.findByText(t.summary(2, 4))
+    await userEvent.click(screen.getByRole('button', { name: c.download('CSV') }))
+    expect(await screen.findByText(strings.authErrors.signInRequired)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t.reconnect })).toBeInTheDocument()
   })
 })

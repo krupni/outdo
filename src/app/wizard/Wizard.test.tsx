@@ -2,65 +2,85 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { SourceList } from '@/core/domain'
-import type { Account, AuthProvider } from '@/core/ports'
 import { FakeSourceReader } from '@/core/testing/fakes'
 import { App } from '../App'
+import type { Services } from '../composition'
 import { strings } from '../strings'
+import { FakeMicrosoftAuth } from '../testing/fakeAuth'
 
-class FakeAuth implements AuthProvider {
-  readonly provider = 'microsoft' as const
-  account: Account | undefined
-  currentAccount() {
-    return this.account
-  }
-  async signIn() {
-    this.account = { id: 'a1', label: 'anna@outlook.com' }
-    return this.account
-  }
-  async signOut() {
-    this.account = undefined
+const lists: SourceList[] = [{ id: 'L1', name: 'Groceries', kind: 'regular', shared: false }]
+const anna = { id: 'a1', label: 'anna@example.com' }
+
+function services(extra: Partial<Services> = {}): Services {
+  return {
+    microsoft: new FakeMicrosoftAuth(),
+    todoReader: new FakeSourceReader(lists, { L1: [] }),
+    ...extra,
   }
 }
 
-const lists: SourceList[] = [{ id: 'L1', name: 'Groceries', kind: 'regular', shared: false }]
+const connect = () =>
+  userEvent.click(screen.getByRole('button', { name: strings.microsoft.connect }))
 
-describe('Wizard', () => {
-  it('goes from connecting Microsoft to choosing lists to the Google step (spec: guided steps)', async () => {
-    const services = {
-      microsoft: new FakeAuth(),
-      todoReader: new FakeSourceReader(lists, { L1: [] }),
-    }
-    render(<App services={services} />)
+describe('Wizard (task 6.1)', () => {
+  it('goes from the start page to the lists and back on disconnect', async () => {
+    render(<App services={services()} />)
+    expect(screen.getByRole('heading', { level: 1, name: strings.start.headline })).toBeVisible()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
 
-    const steps = screen.getAllByRole('listitem')
-    expect(steps[0]).toHaveAttribute('aria-current', 'step')
-    expect(screen.queryByRole('button', { name: strings.wizard.continue })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('button', { name: strings.microsoft.connect }))
-    await userEvent.click(await screen.findByRole('button', { name: strings.wizard.continue }))
-
+    await connect()
+    const heading = await screen.findByRole('heading', { level: 1, name: strings.choose.title })
+    expect(heading).toHaveFocus()
     expect(await screen.findByText('Groceries')).toBeInTheDocument()
-    await screen.findByText(strings.chooseLists.summary(1, 0))
-    await userEvent.click(screen.getByRole('button', { name: strings.wizard.continue }))
 
-    expect(screen.getByText(strings.connectGoogle.title)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: strings.wizard.back }))
-    expect(screen.getByText('Groceries')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: strings.microsoft.disconnect }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: strings.start.headline }),
+    ).toHaveFocus()
   })
 
-  it('opens the export from the list selection without Google (spec: export without Google)', async () => {
-    const services = {
-      microsoft: new FakeAuth(),
-      todoReader: new FakeSourceReader(lists, { L1: [] }),
-    }
-    render(<App services={services} />)
-    await userEvent.click(screen.getByRole('button', { name: strings.microsoft.connect }))
-    await userEvent.click(await screen.findByRole('button', { name: strings.wizard.continue }))
-    await screen.findByText(strings.chooseLists.summary(1, 0))
+  it('lands on the lists after a reload while signed in (spec: already connected)', async () => {
+    render(<App services={services({ microsoft: new FakeMicrosoftAuth(anna) })} />)
+    expect(screen.getByRole('heading', { level: 1, name: strings.choose.title })).toBeVisible()
+    expect(screen.queryByText(strings.start.headline)).not.toBeInTheDocument()
+  })
 
-    await userEvent.click(screen.getByRole('button', { name: strings.export.download }))
-    expect(screen.getByText(strings.export.title)).toBeInTheDocument()
+  it('never shows a step indicator on the file path (spec: file path)', async () => {
+    render(<App services={services({ microsoft: new FakeMicrosoftAuth(anna) })} />)
+    await screen.findByText(strings.chooseLists.summary(1, 0))
+    await userEvent.click(screen.getByRole('button', { name: strings.choose.download('CSV') }))
+    await screen.findByRole('status')
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('shows the Google steps with connect Google current (spec: Google path)', async () => {
+    render(
+      <App
+        services={services({
+          microsoft: new FakeMicrosoftAuth(anna),
+          google: new FakeMicrosoftAuth(),
+        })}
+      />,
+    )
+    await screen.findByText(strings.chooseLists.summary(1, 0))
+    await userEvent.click(screen.getByRole('radio', { name: /^Google Tasks/ }))
+    await userEvent.click(screen.getByRole('button', { name: strings.choose.continueToGoogle }))
+
+    const nav = screen.getByRole('navigation', { name: strings.steps.label })
+    const steps = nav.querySelectorAll('li')
+    expect([...steps].map((s) => s.textContent)).toEqual([
+      `1${strings.steps.connectGoogle}`,
+      `2${strings.steps.review}`,
+      `3${strings.steps.migrate}`,
+      `4${strings.steps.report}`,
+    ])
+    expect(steps[0]).toHaveAttribute('aria-current', 'step')
+    expect(
+      screen.getByRole('heading', { level: 1, name: strings.connectGoogle.title }),
+    ).toHaveFocus()
+
     await userEvent.click(screen.getByRole('button', { name: strings.wizard.back }))
     expect(screen.getByText('Groceries')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^Google Tasks/ })).toBeChecked()
   })
 })

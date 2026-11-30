@@ -1,28 +1,30 @@
 import { ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Separator } from '@/components/ui/separator'
 import { SOURCE_URL } from '../config'
 import { strings } from '../strings'
 import { ThemeToggle } from '../theme/ThemeToggle'
+import { LogoMark } from './LogoMark'
 
+/** Header, main area and footer. Each screen sets its own content width. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-4">
-        <div className="flex items-baseline gap-3">
-          <span className="text-lg font-semibold tracking-tight">{strings.appName}</span>
-          <span className="text-muted-foreground hidden text-sm sm:inline">{strings.tagline}</span>
+      <header className="bg-background/80 supports-backdrop-filter:bg-background/60 sticky top-0 z-20 border-b backdrop-blur">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
+          <span className="flex items-center gap-2.5">
+            <LogoMark />
+            <span className="text-lg font-semibold tracking-tight">{strings.appName}</span>
+          </span>
+          <ThemeToggle />
         </div>
-        <ThemeToggle />
       </header>
-      <Separator />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
+      <main className="w-full flex-1">{children}</main>
 
       <footer className="border-t">
-        <div className="text-muted-foreground mx-auto flex w-full max-w-3xl flex-col gap-2 px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-muted-foreground mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2">
-            <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <ShieldCheck aria-hidden className="text-primary mt-0.5 size-4 shrink-0" />
             {strings.privacy}
           </p>
           <a

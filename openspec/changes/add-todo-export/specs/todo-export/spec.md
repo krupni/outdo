@@ -12,8 +12,8 @@ After choosing lists, the user SHALL be able to export them to a file
 without connecting a Google account.
 
 #### Scenario: Export from the list selection
-- **WHEN** the user has chosen lists and has not connected Google
-- **THEN** a "Download" action is available next to "Continue"
+- **WHEN** the user has chosen lists and a file format as the destination, and has not connected Google
+- **THEN** the main action reads "Download <format>" and downloads the file on the same screen
 
 ### Requirement: Format choice
 The user SHALL choose one format per download: JSON, CSV, Markdown,

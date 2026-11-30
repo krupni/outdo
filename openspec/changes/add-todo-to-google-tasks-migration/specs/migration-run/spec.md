@@ -10,12 +10,18 @@ duplicates, and a final report.
 
 ### Requirement: Guided steps
 The app SHALL guide the user through these steps in order: connect Microsoft,
-choose lists, connect Google, review, migrate, report. A step SHALL be
-reachable only after the previous step is complete.
+choose lists and destination, then, when Google Tasks is the destination,
+connect Google, review, migrate, report. A step SHALL be reachable only after
+the previous step is complete. The Google steps SHALL be shown with a step
+indicator once the user continues to Google Tasks.
 
 #### Scenario: Skipping ahead
 - **WHEN** the user has not connected Microsoft
-- **THEN** the later steps are shown but disabled
+- **THEN** only the start page is shown and the later steps cannot be reached
+
+#### Scenario: Continue to Google
+- **WHEN** the user chose Google Tasks and clicks "Continue to Google Tasks"
+- **THEN** a step indicator shows connect Google, review, migrate and report, with connect Google current
 
 ### Requirement: List selection
 The user SHALL be able to select and deselect individual lists, select all,

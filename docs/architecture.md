@@ -59,8 +59,11 @@ src/
     storage/       local-storage-journal.ts
   app/
     composition.ts real adapters → engine; tests wire fakes instead
-    wizard/        steps/*, useMigration.ts
-    layout/, theme/, strings.ts, config.ts
+    start/         start page shown before Microsoft is connected
+    wizard/        Wizard.tsx (screens), steps/*, sign-in hook
+    export/        in-place file export (useExport, ExportStatus)
+    testing/       UI-only fakes (e.g. Microsoft sign-in)
+    layout/, theme/, destinations.ts, strings.ts, config.ts
   components/ui/   shadcn/ui components (generated, owned by the repo)
   lib/             tiny shared helpers (cn)
 ```

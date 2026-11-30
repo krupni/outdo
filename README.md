@@ -20,6 +20,21 @@ Todoist CSV.
 - **Safe to re-run** — interrupted migrations resume without duplicates.
 - **Open source and self-hostable** with your own OAuth client IDs.
 
+## How it works
+
+1. **Connect Microsoft To Do** on the start page. A Microsoft window asks
+   for read-only access to your tasks; Relist forgets the sign-in when you
+   close the tab.
+2. **Pick your lists and where they go** — on one screen: the lists, whether
+   to include completed tasks, and one destination: Google Tasks or a file
+   format (CSV is preselected).
+3. **Download or move.** For a file, the button says what you get
+   (**Download CSV**, **Download Markdown**, …) and the file is saved right
+   there; pick another format to download the same lists again. For Google
+   Tasks, **Continue to Google Tasks** opens the migration steps (connect
+   Google, review, migrate, report) — shown as "not available yet" until the
+   migration lands.
+
 ## What gets migrated (planned)
 
 | Microsoft To Do                                                 | Google Tasks                          |
@@ -34,10 +49,10 @@ Todoist CSV.
 
 ## Export without Google
 
-After choosing lists, click **Download** instead of **Continue**. Relist reads
-the lists from Microsoft (read-only), builds the file in your browser and
-hands it to your browser's download. Google is not needed, and nothing is
-sent anywhere else.
+Choose a file format under **Where to?** and click the **Download …** button (for example **Download CSV**).
+Relist reads the lists from Microsoft (read-only), builds the file in your
+browser and hands it to your browser's download. Google is not needed, and
+nothing is sent anywhere else.
 
 | Format      | File                                                           | Good for                                                                                                                                                                     |
 | ----------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +62,7 @@ sent anywhere else.
 | iCalendar   | `relist-microsoft-todo-<date>.ics`                             | Thunderbird, Nextcloud Tasks, Evolution (`VTODO` with due dates, recurrence, reminders, steps as subtasks)                                                                   |
 | Todoist CSV | `<list>.csv`, or `relist-todoist-<date>.zip` for several lists | Todoist's project import (priorities, subtasks, recurring dates). Completed tasks are left out because Todoist cannot import them; lists over 300 tasks are split into parts |
 
-The "include completed tasks" choice on the list step applies to every format.
+The "Include completed tasks" choice applies to every format.
 
 ## Roadmap
 
@@ -57,7 +72,9 @@ The "include completed tasks" choice on the list step applies to every format.
    — sign-in, mapping, migration engine, wizard UI.
 3. [`add-todo-export`](openspec/changes/add-todo-export/) — download lists
    as JSON, CSV, Markdown, iCalendar or Todoist CSV.
-4. Later: Russian/English UI, end-to-end tests.
+4. [`redesign-start-and-destination`](openspec/changes/redesign-start-and-destination/)
+   — start page, and lists plus destination on one screen.
+5. Later: Russian/English UI, end-to-end tests.
 
 ## Development
 
