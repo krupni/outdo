@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_SOURCE_URL?: string
+  /** Public origin of the site (https://example.com); enables canonical URLs and the sitemap. */
+  readonly VITE_SITE_URL?: string
   /** Microsoft Entra app (client) ID; see docs/self-hosting.md. */
   readonly VITE_MS_CLIENT_ID?: string
   /** Google OAuth client id (Web application); Google Tasks is off without it. */

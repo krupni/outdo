@@ -73,6 +73,16 @@ _Add a site_ (JS snippet, no DNS change), and set its token as the
 repository variable `VITE_CF_ANALYTICS_TOKEN`. Without it the build has no
 analytics and its CSP no Cloudflare origins (ADR 0014).
 
+**Search and link previews.** Set `VITE_SITE_URL` to your site's public
+origin, e.g. `VITE_SITE_URL=https://todo.example.com` (no path; the base
+path comes from `BASE_PATH`). The build then adds canonical URLs, absolute
+Open Graph image URLs, `sitemap.xml` and (at base path `/`) `robots.txt`.
+Without it those are left out. The Pages workflow fills it in for
+`<owner>.github.io` project pages; with a custom domain set the repository
+variable `VITE_SITE_URL` yourself. The preview image and touch icon are rendered from
+`scripts/assets/*.html`; change them and run `pnpm assets` to regenerate the
+PNGs in `public/`.
+
 **Custom (sub)domain on GitHub Pages**, e.g. `outdo.example.com`:
 
 1. DNS: a `CNAME` record from the subdomain to `<owner>.github.io`.
@@ -84,6 +94,8 @@ analytics and its CSP no Cloudflare origins (ADR 0014).
    registrations above: Microsoft redirect URI
    `https://outdo.example.com/redirect.html`, Google JavaScript origin
    `https://outdo.example.com`.
+5. Repository variable `VITE_SITE_URL` = `https://outdo.example.com`, for
+   canonical URLs, link previews and the sitemap.
 
 ## What your instance talks to
 

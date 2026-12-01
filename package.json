@@ -36,6 +36,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke.ts",
+    "assets": "node scripts/render-assets.ts",
     "openspec": "openspec",
     "prepare": "lefthook install"
   },

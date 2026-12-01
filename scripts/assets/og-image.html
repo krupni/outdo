@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Social preview image (1200×630). Edit, then run `pnpm assets`. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: 'Geist';
+        src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+          format('woff2-variations');
+        font-weight: 100 900;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; }
+      body {
+        font-family: 'Geist', system-ui, sans-serif;
+        color: #fafafa;
+        background:
+          radial-gradient(900px 500px at 105% -10%, rgba(255, 255, 255, 0.18), transparent 60%),
+          radial-gradient(700px 500px at -10% 120%, rgba(16, 24, 72, 0.45), transparent 60%),
+          linear-gradient(135deg, #4664dc 0%, #3958d1 45%, #2b45ae 100%);
+        display: flex;
+        align-items: center;
+        padding: 0 72px;
+        gap: 56px;
+        overflow: hidden;
+      }
+      .text { flex: 1 1 0; min-width: 0; }
+      .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+      .brand svg { width: 56px; height: 56px; }
+      .brand span { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+      h1 { font-size: 62px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
+      p.lead { margin-top: 24px; font-size: 26px; line-height: 1.35; color: rgba(250, 250, 250, 0.82); }
+      .facts { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; }
+      .facts span {
+        font-size: 20px; font-weight: 500; padding: 9px 16px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .visual { flex: 0 0 380px; display: flex; flex-direction: column; gap: 18px; }
+      .card {
+        background: #fff; color: #18181b; border-radius: 20px; padding: 22px 24px;
+        box-shadow: 0 24px 60px rgba(8, 14, 48, 0.35);
+      }
+      .card h2 { font-size: 20px; font-weight: 600; margin-bottom: 14px; }
+      .row { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 18px; color: #3f3f46; }
+      .row + .row { border-top: 1px solid #f0f0f3; }
+      .box { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #a1a1aa; flex: none; }
+      .box.done { border-color: #3958d1; background: #3958d1; position: relative; }
+      .box.done::after {
+        content: ''; position: absolute; left: 5px; top: 2px; width: 5px; height: 9px;
+        border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+      }
+      .done-text { color: #a1a1aa; text-decoration: line-through; }
+      .arrow { align-self: center; }
+      .targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .targets span {
+        text-align: center; font-size: 17px; font-weight: 600; padding: 12px 6px; border-radius: 12px;
+        background: rgba(255, 255, 255, 0.95); color: #2b45ae;
+      }
+      .targets span.wide { grid-column: span 3; background: #fff; color: #18181b; }
+      .targets span.two { grid-column: span 2; }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#fafafa" />
+          <path d="M8 11h9M8 16h7M8 21h9" stroke="#3958d1" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M20 13l4 3-4 3" fill="none" stroke="#3958d1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>OutDo</span>
+      </div>
+      <h1>Take your Microsoft To&nbsp;Do tasks with you</h1>
+      <p class="lead">Move your lists to Google Tasks, or save them as files. Right in your browser.</p>
+      <div class="facts"><span>Free</span><span>Open source</span><span>No sign-up</span><span>No cookies</span></div>
+    </div>
+    <div class="visual">
+      <div class="card">
+        <h2>Groceries</h2>
+        <div class="row"><i class="box done"></i><span class="done-text">Oat milk</span></div>
+        <div class="row"><i class="box"></i><span>Coffee beans</span></div>
+        <div class="row"><i class="box"></i><span>Bread for the weekend</span></div>
+      </div>
+      <svg class="arrow" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
+      <div class="targets">
+        <span class="wide">Google Tasks</span>
+        <span>CSV</span><span>JSON</span><span>Markdown</span>
+        <span>iCalendar</span><span class="two">Todoist CSV</span>
+      </div>
+    </div>
+  </body>
+</html>

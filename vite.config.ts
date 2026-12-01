@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { cspPlugin } from './scripts/vite-plugin-csp.ts'
+import { seoPlugin } from './scripts/vite-plugin-seo.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,6 +16,8 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     cspPlugin(),
+    // Canonical/Open Graph URLs, robots.txt, sitemap.xml when VITE_SITE_URL is set.
+    seoPlugin(),
   ],
   build: {
     rolldownOptions: {

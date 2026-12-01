@@ -41,6 +41,10 @@ jobs:
           # set the PAGES_BASE_PATH variable to / for a custom (sub)domain.
           BASE_PATH: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
           VITE_SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+          # Public origin for canonical URLs, social previews and the sitemap.
+          # Defaults to <owner>.github.io only for project pages; a custom
+          # (sub)domain must set the VITE_SITE_URL variable, or none are added.
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || (vars.PAGES_BASE_PATH == '' && format('https://{0}.github.io', github.repository_owner) || '') }}
           # OAuth client IDs of the hosted instance, from repository variables
           # (design: Configuration). Forks without them build with sign-in off.
           VITE_MS_CLIENT_ID: ${{ vars.VITE_MS_CLIENT_ID }}
