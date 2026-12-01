@@ -11,8 +11,9 @@ playwright-report/
 test-results/
 
 # Env (client IDs for local dev / self-hosting). Template: .env.example
-.env.local
-.env.*.local
+.env
+.env.*
+!.env.example
 
 # Personal AI / scratch space — never committed
 .local/
