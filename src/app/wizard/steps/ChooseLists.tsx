@@ -11,7 +11,7 @@ import type { DiscoveredList, Discovery } from '@/core/engine'
 import type { Account, SourceReader } from '@/core/ports'
 import { cn } from '@/lib/utils'
 import { DESTINATIONS, type DestinationId, isFileFormat } from '../../destinations'
-import { ExportStatus } from '../../export/ExportStatus'
+import { ExportStatus, exportProgressText } from '../../export/ExportStatus'
 import { useExport } from '../../export/useExport'
 import { strings } from '../../strings'
 import { WaitBanner } from '../../WaitBanner'
@@ -243,20 +243,31 @@ export function ChooseLists(props: ChooseListsProps) {
       </section>
 
       <div className="bg-background/95 supports-backdrop-filter:bg-background/80 sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 backdrop-blur sm:bottom-4 sm:mx-0 sm:rounded-xl sm:border sm:shadow-lg">
-        <p className="text-muted-foreground text-sm" aria-live="polite">
-          {selected.length === 0
-            ? t.noneSelected
-            : stillCounting
-              ? t.waitingForCounts
-              : t.summary(selected.length, taskCount)}
+        {/* ExportStatus announces export progress; this line only shows it. */}
+        <p className="text-muted-foreground text-sm" aria-live={running ? 'off' : 'polite'}>
+          {exporter.state.kind === 'running'
+            ? exportProgressText(exporter.state.progress)
+            : selected.length === 0
+              ? t.noneSelected
+              : stillCounting
+                ? t.waitingForCounts
+                : t.summary(selected.length, taskCount)}
         </p>
-        <Button size="lg" disabled={actionDisabled} onClick={act} className="max-sm:flex-1">
-          {toGoogle ? (
+        <Button
+          size="lg"
+          disabled={actionDisabled}
+          aria-busy={running}
+          onClick={act}
+          className="max-sm:flex-1"
+        >
+          {running ? (
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+          ) : toGoogle ? (
             <ArrowRight aria-hidden className="size-4" />
           ) : (
             <Download aria-hidden className="size-4" />
           )}
-          {actionLabel}
+          {running ? c.preparing : actionLabel}
         </Button>
       </div>
     </div>

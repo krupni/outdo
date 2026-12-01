@@ -205,6 +205,8 @@ export const strings = {
     destinationLead: 'Download a file, or copy everything into Google Tasks.',
     destinationLeadFilesOnly: 'Download your lists as a file.',
     download: (format: string) => `Download ${format}`,
+    /** Button label while a file is being prepared. */
+    preparing: 'Preparing file…',
     continueToGoogle: 'Continue to Google Tasks',
   },
   export: {

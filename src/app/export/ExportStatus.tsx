@@ -5,6 +5,11 @@ import { Progress } from '@/components/ui/progress'
 import { strings } from '../strings'
 import type { ExportState } from './useExport'
 
+/** Progress text of a running export, shown here and next to the download button. */
+export function exportProgressText({ done, total }: { done: number; total: number }) {
+  return done < total ? strings.export.reading(done, total) : strings.export.building
+}
+
 const t = strings.export
 
 interface ExportStatusProps {
@@ -23,9 +28,7 @@ export function ExportStatus({ state, onRetry, onReconnect }: ExportStatusProps)
     return (
       <div className="flex flex-col gap-2" aria-live="polite">
         <Progress value={(done / Math.max(total, 1)) * 100} />
-        <p className="text-muted-foreground text-sm">
-          {done < total ? t.reading(done, total) : t.building}
-        </p>
+        <p className="text-muted-foreground text-sm">{exportProgressText(state.progress)}</p>
       </div>
     )
   }

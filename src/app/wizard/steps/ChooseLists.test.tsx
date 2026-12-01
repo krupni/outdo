@@ -283,11 +283,19 @@ describe('Destination choice (tasks 5.1–5.3)', () => {
     expect(await screen.findByRole('progressbar')).toBeInTheDocument()
     expect(radio('JSON')).toBeDisabled()
     expect(row('Tasks').getByRole('checkbox')).toBeDisabled()
-    expect(screen.getByRole('button', { name: c.download('CSV') })).toBeDisabled()
+    // The action button itself shows that work is going on.
+    const busy = screen.getByRole('button', { name: c.preparing })
+    expect(busy).toBeDisabled()
+    expect(busy).toHaveAttribute('aria-busy', 'true')
+    // The sticky bar shows the progress next to the button, without announcing it twice.
+    const bar = within(busy.parentElement as HTMLElement)
+    const barText = bar.getByText(strings.export.reading(0, 2))
+    expect(barText).toHaveAttribute('aria-live', 'off')
 
     gate.resolve()
     await screen.findByRole('status')
     expect(radio('JSON')).toBeEnabled()
+    expect(screen.getByRole('button', { name: c.download('CSV') })).toBeEnabled()
     expect(save).toHaveBeenCalledOnce()
   })
 
