@@ -8,7 +8,7 @@ export const OG_IMAGE = {
   file: 'og-image.png',
   width: 1200,
   height: 630,
-  alt: 'OutDo: move Microsoft To Do to Google Tasks, or export it to CSV, JSON, Markdown, iCalendar and Todoist',
+  alt: 'OutDo: export Microsoft To Do to CSV, JSON, Markdown, iCalendar and Todoist files',
 } as const
 
 /**
