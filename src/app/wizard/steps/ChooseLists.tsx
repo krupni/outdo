@@ -225,7 +225,9 @@ export function ChooseLists(props: ChooseListsProps) {
             <span className="text-primary mr-2">2</span>
             {c.destinationTitle}
           </h2>
-          <p className="text-muted-foreground text-sm">{c.destinationLead}</p>
+          <p className="text-muted-foreground text-sm">
+            {props.googleAvailable ? c.destinationLead : c.destinationLeadFilesOnly}
+          </p>
         </div>
         <DestinationPicker
           value={destination}

@@ -64,7 +64,9 @@ export function StartPage({
               >
                 {t.headline}
               </h1>
-              <p className="text-muted-foreground max-w-xl text-lg text-pretty">{t.lead}</p>
+              <p className="text-muted-foreground max-w-xl text-lg text-pretty">
+                {googleAvailable ? t.lead : t.leadFilesOnly}
+              </p>
 
               {auth ? (
                 <div className="flex flex-col items-center gap-3 lg:items-start">
@@ -94,7 +96,7 @@ export function StartPage({
               )}
               <p className="text-primary text-xs font-medium tracking-wide">{t.eyebrow}</p>
             </div>
-            <MigrationIllustration className="mx-auto w-full max-w-md" />
+            <MigrationIllustration google={googleAvailable} className="mx-auto w-full max-w-md" />
           </div>
         </div>
       </section>
@@ -132,13 +134,17 @@ export function StartPage({
               })}
             </ul>
           </div>
-          <AppPreview className="w-full" />
+          <AppPreview google={googleAvailable} className="w-full" />
         </section>
 
         <section aria-labelledby="trust-title" className="flex flex-col gap-6">
           <SectionHeading id="trust-title" title={t.trustTitle} />
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <TrustItem icon={MonitorSmartphone} {...t.trust.browser} />
+            <TrustItem
+              icon={MonitorSmartphone}
+              title={t.trust.browser.title}
+              text={googleAvailable ? t.trust.browser.text : t.trust.browser.textFilesOnly}
+            />
             <TrustItem icon={EyeOff} {...t.trust.tracking} />
             <TrustItem icon={LockKeyhole} {...t.trust.readOnly} />
             <TrustItem icon={Heart} title={t.trust.free.title} text={t.trust.free.text}>
@@ -157,15 +163,18 @@ export function StartPage({
         <section aria-labelledby="how-title" className="flex flex-col gap-6">
           <SectionHeading id="how-title" title={t.howTitle} />
           <ol className="grid gap-6 sm:grid-cols-3">
-            {t.how.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-2">
-                <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full text-sm font-semibold">
-                  {index + 1}
-                </span>
-                <h3 className="font-medium">{step.title}</h3>
-                <p className="text-muted-foreground text-sm">{step.text}</p>
-              </li>
-            ))}
+            {t.how.map((item, index) => {
+              const step = googleAvailable || !('filesOnly' in item) ? item : item.filesOnly
+              return (
+                <li key={step.title} className="flex flex-col gap-2">
+                  <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full text-sm font-semibold">
+                    {index + 1}
+                  </span>
+                  <h3 className="font-medium">{step.title}</h3>
+                  <p className="text-muted-foreground text-sm">{step.text}</p>
+                </li>
+              )
+            })}
           </ol>
         </section>
 
@@ -176,7 +185,7 @@ export function StartPage({
               <AccordionItem key={item.q} value={item.q}>
                 <AccordionTrigger>{item.q}</AccordionTrigger>
                 <AccordionContent className="text-muted-foreground">
-                  {item.a}
+                  {googleAvailable || !('aFilesOnly' in item) ? item.a : item.aFilesOnly}
                   {'source' in item && (
                     <>
                       {' '}

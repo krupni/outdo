@@ -13,7 +13,14 @@ const LISTS = [
  * pieces as the app so it follows the theme. Decorative: hidden from
  * assistive technology and not focusable (spec: start-page).
  */
-export function AppPreview({ className }: { className?: string }) {
+export function AppPreview({
+  google = true,
+  className,
+}: {
+  /** False in builds without Google Tasks: the preview shows the file formats only. */
+  google?: boolean
+  className?: string
+}) {
   return (
     <div
       aria-hidden
@@ -48,18 +55,20 @@ export function AppPreview({ className }: { className?: string }) {
         </div>
         <p className="text-sm font-semibold">{strings.choose.destinationTitle}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {DESTINATIONS.map(({ id, icon: Icon, short }) => (
-            <div
-              key={id}
-              className={cn(
-                'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs',
-                id === 'csv' && 'border-primary bg-brand-soft ring-primary ring-1',
-              )}
-            >
-              <Icon className="text-primary size-3.5 shrink-0" />
-              <span className="truncate font-medium">{short}</span>
-            </div>
-          ))}
+          {DESTINATIONS.filter(({ id }) => google || id !== 'google').map(
+            ({ id, icon: Icon, short }) => (
+              <div
+                key={id}
+                className={cn(
+                  'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs',
+                  id === 'csv' && 'border-primary bg-brand-soft ring-primary ring-1',
+                )}
+              >
+                <Icon className="text-primary size-3.5 shrink-0" />
+                <span className="truncate font-medium">{short}</span>
+              </div>
+            ),
+          )}
         </div>
         <div className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2">
           <span className="text-muted-foreground text-xs">

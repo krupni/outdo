@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SOURCE_URL } from '../config'
@@ -68,10 +68,13 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
   })
 
   it('states every privacy and cost point with a source link (spec: statements present)', () => {
-    setup()
+    setup(new FakeMicrosoftAuth(), false)
     for (const item of Object.values(t.trust)) {
       expect(screen.getByText(item.title)).toBeInTheDocument()
-      expect(screen.getByText(item.text)).toBeInTheDocument()
+      // setup() renders a build without Google, which shows the files-only variant.
+      expect(
+        screen.getByText('textFilesOnly' in item ? item.textFilesOnly : item.text),
+      ).toBeInTheDocument()
     }
     const link = screen.getByRole('link', { name: t.trust.free.link })
     expect(link).toHaveAttribute('href', SOURCE_URL)
@@ -144,5 +147,54 @@ describe('StartPage (tasks 4.1, 4.2)', () => {
       <StartPage auth={new FakeMicrosoftAuth()} googleAvailable onAccountChange={vi.fn()} />,
     )
     expect(container.querySelectorAll('animateMotion').length).toBeGreaterThan(0)
+  })
+})
+
+describe('StartPage copy follows Google availability (files-first-without-google 1.1)', () => {
+  const illustrationText = () => screen.getByTestId('migration-illustration').textContent ?? ''
+
+  it('talks about files only when Google Tasks is not available', () => {
+    const { container } = render(
+      <StartPage
+        auth={new FakeMicrosoftAuth()}
+        googleAvailable={false}
+        onAccountChange={vi.fn()}
+      />,
+    )
+    for (const step of t.how) {
+      const shown = 'filesOnly' in step ? step.filesOnly : step
+      expect(screen.getByText(shown.text)).toBeInTheDocument()
+      if ('filesOnly' in step) expect(screen.queryByText(step.text)).toBeNull()
+    }
+    for (const item of t.faq) {
+      if ('aFilesOnly' in item) expect(screen.queryByText(item.a)).toBeNull()
+    }
+    // Google is named only in the destinations list (marked not available) and the footer.
+    const destinations = screen.getByRole('region', { name: t.destinationsTitle })
+    const list = within(destinations).getByRole('list')
+    const elsewhere = Array.from(container.querySelectorAll('p, h1, h2, h3, li, text, span'))
+      .filter((el) => !list.contains(el) && el.children.length === 0)
+      .map((el) => el.textContent ?? '')
+      .filter((text) => text.includes('Google') && !text.includes('Not affiliated'))
+    expect(elsewhere).toEqual([])
+    cleanup()
+    setup(new FakeMicrosoftAuth(), false)
+    expect(screen.getByText(t.leadFilesOnly)).toBeInTheDocument()
+    expect(screen.queryByText(t.lead)).toBeNull()
+    expect(screen.getByText(t.trust.browser.textFilesOnly)).toBeInTheDocument()
+    expect(screen.getByText(t.how[2]?.filesOnly?.text ?? '')).toBeInTheDocument()
+    expect(illustrationText()).not.toContain('Google Tasks')
+    expect(illustrationText()).toContain('Todoist')
+    // Google is still listed among destinations, marked not available.
+    expect(screen.getByText(strings.destinations.google.unavailable)).toBeInTheDocument()
+  })
+
+  it('mentions Google Tasks when it is available', () => {
+    setup(new FakeMicrosoftAuth(), true)
+    expect(screen.getByText(t.lead)).toBeInTheDocument()
+    expect(screen.queryByText(t.leadFilesOnly)).toBeNull()
+    expect(screen.getByText(t.trust.browser.text)).toBeInTheDocument()
+    for (const step of t.how) expect(screen.getByText(step.text)).toBeInTheDocument()
+    expect(illustrationText()).toContain('Google Tasks')
   })
 })

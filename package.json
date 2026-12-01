@@ -2,7 +2,7 @@
   "name": "outdo",
   "private": true,
   "version": "0.1.0",
-  "description": "Export Microsoft To Do to Google Tasks, CSV, JSON, Markdown, iCalendar or Todoist, entirely in your browser.",
+  "description": "Export Microsoft To Do to CSV, JSON, Markdown, iCalendar or Todoist files, entirely in your browser.",
   "homepage": "https://outdo.krupni.com",
   "repository": {
     "type": "git",

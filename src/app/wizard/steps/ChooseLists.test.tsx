@@ -190,6 +190,17 @@ describe('Destination choice (tasks 5.1–5.3)', () => {
       />,
     )
 
+  it('mentions Google Tasks in the lead only when it is available (files-first-without-google 1.1)', async () => {
+    const { unmount } = renderFile()
+    await screen.findByText(t.summary(2, 4))
+    expect(screen.getByText(c.destinationLeadFilesOnly)).toBeInTheDocument()
+    expect(screen.queryByText(c.destinationLead)).toBeNull()
+    unmount()
+    renderFile({ googleAvailable: true })
+    await screen.findByText(t.summary(2, 4))
+    expect(screen.getByText(c.destinationLead)).toBeInTheDocument()
+  })
+
   it('offers six destinations with hints, CSV chosen (spec: default destination)', async () => {
     renderFile()
     await screen.findByText(t.summary(2, 4))

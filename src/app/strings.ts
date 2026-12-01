@@ -75,6 +75,9 @@ export const strings = {
     eyebrow: 'Free · Open source · No sign-up',
     headline: 'Microsoft To Do is closing. Take your tasks with you.',
     lead: 'Move your lists straight to Google Tasks, or save them as files for Excel, Todoist, Notion, and more. Everything runs locally in your browser.',
+    /** Builds without Google Tasks (spec: start-page "copy without Google Tasks"). */
+    leadFilesOnly:
+      'Save your lists as CSV, JSON, Markdown, iCalendar or Todoist files, ready for Excel, Notion, Todoist and more. Everything runs locally in your browser.',
     readOnly: 'Read-only access. OutDo never changes your tasks.',
     destinationsTitle: 'Where your tasks can go',
     destinationsLead:
@@ -84,6 +87,7 @@ export const strings = {
       browser: {
         title: 'Runs in your browser',
         text: 'OutDo has no server. Tasks go from Microsoft straight to your device or to Google.',
+        textFilesOnly: 'OutDo has no server. Tasks go from Microsoft straight to your device.',
       },
       tracking: {
         title: 'No cookies, no ads',
@@ -108,10 +112,18 @@ export const strings = {
       {
         title: 'Pick your lists',
         text: 'Select the lists you want and choose Google Tasks or a file format.',
+        filesOnly: {
+          title: 'Pick your lists',
+          text: 'Select the lists you want and choose a file format.',
+        },
       },
       {
         title: 'Download or move',
         text: 'Save the file to your device, or copy your tasks straight into Google Tasks.',
+        filesOnly: {
+          title: 'Download',
+          text: 'Save the file to your device and open it in the app you use next.',
+        },
       },
     ],
     faqTitle: 'Questions',
@@ -133,14 +145,18 @@ export const strings = {
       {
         q: 'Can OutDo see my tasks?',
         a: 'Only this browser tab does. OutDo has no server, so your tasks are never sent to us. They are read from Microsoft and written into the file you download or into Google Tasks.',
+        aFilesOnly:
+          'Only this browser tab does. OutDo has no server, so your tasks are never sent to us. They are read from Microsoft and written into the file you download.',
       },
       {
         q: 'Which format should I pick?',
         a: 'CSV for a spreadsheet, JSON for a complete backup, Markdown for notes apps, iCalendar for task apps such as Thunderbird or Nextcloud, and Todoist CSV to import into Todoist.',
       },
       {
-        q: 'Why do the sign-in windows set cookies?',
+        q: 'Why does signing in set cookies?',
         a: "The sign-in windows are Microsoft's and Google's own pages, and they use cookies there to sign you in. OutDo itself sets no cookies.",
+        aFilesOnly:
+          "The sign-in window is Microsoft's own page, and it uses cookies there to sign you in. OutDo itself sets no cookies.",
       },
       {
         q: 'Is it really free?',
@@ -187,6 +203,7 @@ export const strings = {
     title: 'Pick your lists and where they go',
     destinationTitle: 'Where to?',
     destinationLead: 'Download a file, or copy everything into Google Tasks.',
+    destinationLeadFilesOnly: 'Download your lists as a file.',
     download: (format: string) => `Download ${format}`,
     continueToGoogle: 'Continue to Google Tasks',
   },

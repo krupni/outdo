@@ -49,7 +49,11 @@ Work or school accounts may need an administrator to approve the app
 
 `…/auth/tasks` is a _sensitive_ scope: a public instance used by people
 outside your test users needs Google's OAuth app verification. Until then
-Google shows an "unverified app" screen and caps the number of users.
+Google shows an "unverified app" screen and caps the project at 100 users
+for its whole lifetime. That is why the hosted site (outdo.krupni.com) runs
+without a Google client ID and offers file export only. For yourself, a
+family or a team, keep the app in _Testing_ and add everyone as a test user:
+no verification is needed.
 
 ## 3. Build and serve
 

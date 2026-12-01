@@ -3,8 +3,9 @@
 [![CI](https://github.com/krupni/outdo/actions/workflows/ci.yml/badge.svg)](https://github.com/krupni/outdo/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Take your Microsoft To Do tasks with you.** Move your lists straight to
-Google Tasks, or save them as CSV, JSON, Markdown, iCalendar or Todoist files.
+**Take your Microsoft To Do tasks with you.** Save your lists as CSV, JSON,
+Markdown, iCalendar or Todoist files, ready for Excel, Notion, Todoist and
+more. On your own instance OutDo can also move them straight to Google Tasks.
 Free, open source, and it runs entirely in your browser.
 
 **Use it:** [outdo.krupni.com](https://outdo.krupni.com) · **Privacy:**
@@ -15,9 +16,12 @@ Free, open source, and it runs entirely in your browser.
 > tasks automatically
 > ([Microsoft's announcement](https://support.microsoft.com/en-us/planner/to-do-to-planner)).
 
-> **Status:** beta. Export to files works; the Google Tasks migration works
-> and is being tested with more accounts. Planned and in-flight work is in
-> [`openspec/changes/`](openspec/changes/).
+> **Status:** beta. Export to files works on the hosted site. The Google
+> Tasks migration is built and tested but switched off there: Google requires
+> an app verification for writing to Google Tasks, which this free project
+> does not go through. Turn it on in your own instance with your own Google
+> client ID ([self-hosting](docs/self-hosting.md)). Planned and in-flight
+> work is in [`openspec/changes/`](openspec/changes/).
 
 ## Why OutDo
 
