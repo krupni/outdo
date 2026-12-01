@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { SOURCE_URL } from '../config'
+import { AUTHOR_NAME, AUTHOR_URL, CONTACT_EMAIL, SOURCE_URL } from '../config'
 import { DESTINATIONS } from '../destinations'
 import { strings } from '../strings'
 import { FakeMicrosoftAuth } from '../testing/fakeAuth'
@@ -196,5 +196,19 @@ describe('StartPage copy follows Google availability (files-first-without-google
     expect(screen.getByText(t.trust.browser.text)).toBeInTheDocument()
     for (const step of t.how) expect(screen.getByText(step.text)).toBeInTheDocument()
     expect(illustrationText()).toContain('Google Tasks')
+  })
+})
+
+describe('Contact block (add-author-and-contact 1.2)', () => {
+  it('ends the start page with an email link and the author website', () => {
+    setup()
+    const section = screen.getByRole('region', { name: t.contact.title })
+    expect(within(section).getByRole('link', { name: t.contact.email })).toHaveAttribute(
+      'href',
+      `mailto:${CONTACT_EMAIL}`,
+    )
+    const site = within(section).getByRole('link', { name: t.contact.site(AUTHOR_NAME) })
+    expect(site).toHaveAttribute('href', AUTHOR_URL)
+    expect(site).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
   })
 })

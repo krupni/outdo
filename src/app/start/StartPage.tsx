@@ -1,4 +1,12 @@
-import { ArrowRight, EyeOff, Heart, LockKeyhole, MonitorSmartphone } from 'lucide-react'
+import {
+  ArrowRight,
+  ExternalLink,
+  EyeOff,
+  Heart,
+  LockKeyhole,
+  Mail,
+  MonitorSmartphone,
+} from 'lucide-react'
 import type { ReactNode, RefObject } from 'react'
 import {
   Accordion,
@@ -10,7 +18,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { Account, AuthProvider } from '@/core/ports'
-import { SOURCE_URL } from '../config'
+import { AUTHOR_NAME, AUTHOR_URL, CONTACT_EMAIL, SOURCE_URL } from '../config'
 import { DESTINATIONS } from '../destinations'
 import { strings } from '../strings'
 import { useMicrosoftSignIn } from '../wizard/useMicrosoftSignIn'
@@ -203,6 +211,32 @@ export function StartPage({
               </AccordionItem>
             ))}
           </Accordion>
+        </section>
+
+        <section
+          aria-labelledby="contact-title"
+          className="bg-muted/30 flex flex-col items-start gap-5 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10"
+        >
+          <div className="flex max-w-xl flex-col gap-1">
+            <h2 id="contact-title" className="text-2xl font-semibold tracking-tight">
+              {t.contact.title}
+            </h2>
+            <p className="text-muted-foreground">{t.contact.text}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <a href={`mailto:${CONTACT_EMAIL}`}>
+                <Mail aria-hidden className="size-4" />
+                {t.contact.email}
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href={AUTHOR_URL} target="_blank" rel="noreferrer">
+                <ExternalLink aria-hidden className="size-4" />
+                {t.contact.site(AUTHOR_NAME)}
+              </a>
+            </Button>
+          </div>
         </section>
       </div>
     </div>

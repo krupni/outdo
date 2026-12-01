@@ -1,8 +1,14 @@
-import { SOURCE_URL } from '../config'
+import { CONTACT_EMAIL, SOURCE_URL } from '../config'
 import type { LegalDocument, LegalLink } from './content'
 
-const resolve = (link: LegalLink) =>
-  link.href === 'issues' ? `${SOURCE_URL.replace(/\/$/, '')}/issues` : link.href
+/** Turns the `issues` and `contact` tokens into real links. */
+const resolve = (link: LegalLink): { href: string; label: string; external: boolean } => {
+  if (link.href === 'contact')
+    return { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL, external: false }
+  if (link.href === 'issues')
+    return { href: `${SOURCE_URL.replace(/\/$/, '')}/issues`, label: link.label, external: true }
+  return { href: link.href, label: link.label, external: true }
+}
 
 /** A privacy policy or terms page in the app shell (spec: legal-pages). */
 export function LegalPage({ document: doc }: { document: LegalDocument }) {
@@ -23,18 +29,20 @@ export function LegalPage({ document: doc }: { document: LegalDocument }) {
           ))}
           {section.links && (
             <ul className="flex flex-col gap-1">
-              {section.links.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={resolve(link)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-primary text-sm font-medium underline-offset-4 hover:underline"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {section.links.map((link) => {
+                const { href, label, external } = resolve(link)
+                return (
+                  <li key={link.href + link.label}>
+                    <a
+                      href={href}
+                      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                      className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </section>

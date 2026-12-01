@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { App } from './App'
-import { SOURCE_URL } from './config'
+import { AUTHOR_NAME, AUTHOR_URL, SOURCE_URL } from './config'
 import { strings } from './strings'
 
 describe('App shell', () => {
@@ -32,5 +32,14 @@ describe('App shell', () => {
       '/terms.html',
     )
     expect(screen.getByRole('link', { name: strings.appName })).toHaveAttribute('href', '/')
+  })
+
+  it("names the author's website in the footer (add-author-and-contact 1.2)", () => {
+    render(<App />)
+    const contentinfo = screen.getByRole('contentinfo')
+    const author = within(contentinfo).getByRole('link', { name: AUTHOR_NAME })
+    expect(author).toHaveAttribute('href', AUTHOR_URL)
+    expect(author).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
+    expect(author.parentElement).toHaveTextContent(`${strings.madeBy} ${AUTHOR_NAME}`)
   })
 })

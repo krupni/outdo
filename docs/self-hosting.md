@@ -77,6 +77,10 @@ _Add a site_ (JS snippet, no DNS change), and set its token as the
 repository variable `VITE_CF_ANALYTICS_TOKEN`. Without it the build has no
 analytics and its CSP no Cloudflare origins (ADR 0014).
 
+**Contact details.** `VITE_CONTACT_EMAIL` and `VITE_AUTHOR_URL` set the
+email and website shown in the contact block, the footer and the legal
+pages; without them the official ones are shown.
+
 **Search and link previews.** Set `VITE_SITE_URL` to your site's public
 origin, e.g. `VITE_SITE_URL=https://todo.example.com` (no path; the base
 path comes from `BASE_PATH`). The build then adds canonical URLs, absolute

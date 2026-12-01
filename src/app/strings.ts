@@ -19,6 +19,7 @@ export const strings = {
   privacyLink: 'Privacy',
   termsLink: 'Terms',
   footerNav: 'Site',
+  madeBy: 'Made by',
   footerFinePrint: 'Open source (MIT) · Not affiliated with Microsoft or Google',
   steps: {
     label: 'Google Tasks steps',
@@ -127,6 +128,12 @@ export const strings = {
       },
     ],
     faqTitle: 'Questions',
+    contact: {
+      title: 'Questions or ideas?',
+      text: "Found a bug, missing a format, or have an idea for OutDo? Write an email, or find all other contacts on the author's website.",
+      email: 'Write an email',
+      site: (host: string) => `Visit ${host}`,
+    },
     faq: [
       {
         q: 'Is Microsoft To Do really closing?',

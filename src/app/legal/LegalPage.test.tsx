@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { SOURCE_URL } from '../config'
+import { CONTACT_EMAIL, SOURCE_URL } from '../config'
 import { PRIVACY, TERMS } from './content'
 import { LegalPage } from './LegalPage'
 
@@ -31,9 +31,23 @@ describe('legal pages (task 1.1)', () => {
     expect(screen.getByText(/not affiliated with/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['privacy policy', PRIVACY],
+    ['terms', TERMS],
+  ])('lists the contact email in the %s (add-author-and-contact 1.3)', (_name, doc) => {
+    render(<LegalPage document={doc} />)
+    const email = screen.getByRole('link', { name: CONTACT_EMAIL })
+    expect(email).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`)
+    expect(email).not.toHaveAttribute('target')
+    expect(screen.getByRole('link', { name: 'GitHub issues' })).toBeInTheDocument()
+  })
+
   it('opens outside links in a new tab without a referrer', () => {
     render(<LegalPage document={PRIVACY} />)
-    for (const link of screen.getAllByRole('link')) {
+    const outside = screen
+      .getAllByRole('link')
+      .filter((link) => !link.getAttribute('href')?.startsWith('mailto:'))
+    for (const link of outside) {
       expect(link).toHaveAttribute('target', '_blank')
       expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
     }

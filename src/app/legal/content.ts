@@ -5,7 +5,10 @@
 
 export interface LegalLink {
   label: string
-  /** Absolute URL, or `issues` for the repository's issue tracker. */
+  /**
+   * Absolute URL, `issues` for the repository's issue tracker, or `contact`
+   * for the contact email (the address replaces `label`, which is unused).
+   */
   href: string
 }
 
@@ -24,7 +27,7 @@ export interface LegalDocument {
 
 export const PRIVACY: LegalDocument = {
   title: 'Privacy Policy',
-  updated: 'Last updated: 30 November 2026',
+  updated: 'Last updated: 1 December 2026',
   intro:
     'OutDo is a free, open-source tool that runs entirely in your browser. There is no OutDo server, so we never receive your tasks or account data.',
   sections: [
@@ -102,16 +105,20 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Changes and contact',
       paragraphs: [
-        'If this policy changes, the new version is published on this page with a new date. Questions? Open an issue on GitHub.',
+        'If this policy changes, the new version is published on this page with a new date. Questions? Write to us by email or open an issue on GitHub.',
+        'If you email us, we receive your email address and your message and use them only to reply.',
       ],
-      links: [{ label: 'GitHub issues', href: 'issues' }],
+      links: [
+        { label: 'Email', href: 'contact' },
+        { label: 'GitHub issues', href: 'issues' },
+      ],
     },
   ],
 }
 
 export const TERMS: LegalDocument = {
   title: 'Terms of Service',
-  updated: 'Last updated: 30 November 2026',
+  updated: 'Last updated: 1 December 2026',
   intro: 'By using OutDo you agree to these terms. They are short on purpose.',
   sections: [
     {
@@ -147,9 +154,12 @@ export const TERMS: LegalDocument = {
     {
       heading: 'Changes and contact',
       paragraphs: [
-        'We may update these terms; the new version is published on this page with a new date. Questions? Open an issue on GitHub.',
+        'We may update these terms; the new version is published on this page with a new date. Questions? Write to us by email or open an issue on GitHub.',
       ],
-      links: [{ label: 'GitHub issues', href: 'issues' }],
+      links: [
+        { label: 'Email', href: 'contact' },
+        { label: 'GitHub issues', href: 'issues' },
+      ],
     },
   ],
 }

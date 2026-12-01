@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { SOURCE_URL } from '../config'
+import { AUTHOR_NAME, AUTHOR_URL, SOURCE_URL } from '../config'
 import { strings } from '../strings'
 import { ThemeToggle } from '../theme/ThemeToggle'
 import { LogoMark } from './LogoMark'
@@ -47,7 +47,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ShieldCheck aria-hidden className="text-primary size-3.5 shrink-0" />
               {strings.privacy}
             </p>
-            <p>{strings.footerFinePrint}</p>
+            <p>
+              {strings.madeBy}{' '}
+              <a href={AUTHOR_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
+                {AUTHOR_NAME}
+              </a>
+              {' · '}
+              {strings.footerFinePrint}
+            </p>
           </div>
         </div>
       </footer>
