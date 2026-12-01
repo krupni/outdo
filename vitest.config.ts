@@ -17,6 +17,7 @@ export default mergeConfig(
           'src/test/**',
           'scripts/smoke.ts', // runs against a real browser, not under Vitest
           'scripts/render-assets.ts', // dev tool, renders PNGs in a real browser
+          'scripts/prepare.ts', // install hook, runs only under pnpm install
           'scripts/vite-plugin-csp.ts', // exercised by `pnpm build` + smoke
         ],
         reporter: ['text-summary', 'html'],

@@ -38,7 +38,7 @@
     "smoke": "node scripts/smoke.ts",
     "assets": "node scripts/render-assets.ts",
     "openspec": "openspec",
-    "prepare": "lefthook install"
+    "prepare": "node scripts/prepare.ts"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.30.0",
