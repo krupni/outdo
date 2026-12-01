@@ -1,16 +1,23 @@
 # OutDo
 
-Move your tasks from **Microsoft To Do** to **Google Tasks** — privately, in
-your browser. Or download them as a file: JSON, CSV, Markdown, iCalendar or
-Todoist CSV.
+[![CI](https://github.com/krupni/outdo/actions/workflows/ci.yml/badge.svg)](https://github.com/krupni/outdo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Take your Microsoft To Do tasks with you.** Move your lists straight to
+Google Tasks, or save them as CSV, JSON, Markdown, iCalendar or Todoist files.
+Free, open source, and it runs entirely in your browser.
+
+**Use it:** [outdo.krupni.com](https://outdo.krupni.com) · **Privacy:**
+[policy](https://outdo.krupni.com/privacy.html) · **Report a problem:**
+[issues](https://github.com/krupni/outdo/issues)
 
 > Microsoft retires the To Do apps on **30 June 2027** and does not move your
 > tasks automatically
 > ([Microsoft's announcement](https://support.microsoft.com/en-us/planner/to-do-to-planner)).
 
-> **Status:** early development. Export to files works; the Google Tasks
-> migration is implemented and being tested with real accounts. Planned and
-> in-flight work is in [`openspec/changes/`](openspec/changes/).
+> **Status:** beta. Export to files works; the Google Tasks migration works
+> and is being tested with more accounts. Planned and in-flight work is in
+> [`openspec/changes/`](openspec/changes/).
 
 ## Why OutDo
 

@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# For forks and self-hosting on GitHub Pages (docs/self-hosting.md). The
+# official site runs on its own server, so this runs only when started by
+# hand: Actions → Deploy to GitHub Pages → Run workflow.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

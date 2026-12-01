@@ -2,7 +2,23 @@
   "name": "outdo",
   "private": true,
   "version": "0.1.0",
-  "description": "Migrate Microsoft To Do to Google Tasks, entirely in your browser.",
+  "description": "Export Microsoft To Do to Google Tasks, CSV, JSON, Markdown, iCalendar or Todoist, entirely in your browser.",
+  "homepage": "https://outdo.krupni.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krupni/outdo.git"
+  },
+  "bugs": "https://github.com/krupni/outdo/issues",
+  "keywords": [
+    "microsoft-todo",
+    "google-tasks",
+    "todo-export",
+    "migration",
+    "csv",
+    "icalendar",
+    "todoist",
+    "privacy"
+  ],
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.23.0",

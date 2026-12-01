@@ -63,7 +63,9 @@ pnpm smoke                   # optional: first load makes only same-origin reque
 For a sub-path build set `BASE_PATH`, e.g. `BASE_PATH=/outdo/ pnpm build`.
 On GitHub Actions, set `VITE_MS_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` as
 repository **variables**; the deploy workflow passes them to the build, so
-forks never deploy with someone else's IDs.
+forks never deploy with someone else's IDs. The Pages workflow runs only when
+started by hand (Actions → Deploy to GitHub Pages → Run workflow); add a
+`push` trigger in your fork if you want a deploy after every push.
 
 **Visit statistics (optional).** To count page views with Cloudflare Web
 Analytics (cookieless), add your site under Cloudflare → Web Analytics →

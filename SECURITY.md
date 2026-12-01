@@ -6,8 +6,10 @@ take security reports seriously.
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Use GitHub's private reporting:
-**Security → Report a vulnerability** on this repository. We aim to reply
-within 7 days.
+**Security → Report a vulnerability** on
+[this repository](https://github.com/krupni/outdo/security), or email
+[contact@krupni.com](mailto:contact@krupni.com). We aim to reply within
+7 days.
 
 Useful to include: affected version or commit, steps to reproduce, and impact.
 
