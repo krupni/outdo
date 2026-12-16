@@ -33,22 +33,12 @@ export interface SourceList {
 }
 
 export type SourceTaskStatus =
-  | 'notStarted'
-  | 'inProgress'
-  | 'completed'
-  | 'waitingOnOthers'
-  | 'deferred'
+  'notStarted' | 'inProgress' | 'completed' | 'waitingOnOthers' | 'deferred'
 
 export type Importance = 'low' | 'normal' | 'high'
 
 export type Weekday =
-  | 'sunday'
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday'
+  'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
 
 export type WeekIndex = 'first' | 'second' | 'third' | 'fourth' | 'last'
 
