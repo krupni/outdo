@@ -14,6 +14,11 @@ updates:
       dependencies:
         dependency-type: production
         update-types: [minor, patch]
+    ignore:
+      # @types/node must match the Node major in .nvmrc; newer majors would
+      # type-check APIs the runtime lacks. Bump it together with .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
