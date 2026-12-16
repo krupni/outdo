@@ -130,8 +130,8 @@ Everything runs locally with Node — no Docker needed.
 
 **Requirements**
 
-- **Node.js 24 LTS** (the repo pins it in `.nvmrc`; 22.12+ also works).
-  Install it with any version manager, e.g. `fnm use` or `mise use node@24`.
+- **Node.js 26 LTS** (the repo pins it in `.nvmrc`).
+  Install it with any version manager, e.g. `fnm use` or `mise use node@26`.
 - **pnpm 12** (exact version pinned in `package.json` → `packageManager`).
   Install with `npm install --global pnpm@12`. Older standalone pnpm 10
   installs cannot switch to pnpm 12 automatically, and Corepack cannot run
