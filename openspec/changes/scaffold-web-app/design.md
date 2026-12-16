@@ -106,6 +106,11 @@ Current majors at the time of writing; exact versions are fixed by
 - **Node 24 LTS** pinned in `.nvmrc` (used by CI); `engines` allows
   `>=22.12` (Vite 8's minimum) so contributors on Node 22 LTS are not
   blocked. **pnpm 12** pinned via `packageManager`.
+  *Update (2026-12):* moved to Node 26 LTS. `engines` is now `>=26` and
+  follows the `.nvmrc` major, because `@types/node` does (see
+  `.github/dependabot.yml`): an older runtime would accept code that
+  type-checks against Node 26 APIs but fails at run time. Contributors on
+  Node 24 get pnpm's unsupported-engine warning.
 - **Vite 8** (Rolldown bundler) with `@vitejs/plugin-react`.
 - **TypeScript 7** (native compiler) for `pnpm typecheck` (`tsc --noEmit`).
   Vite transpiles TS itself, so only type checking depends on it. If a tool

@@ -6,7 +6,7 @@ written proposal before writing code.
 
 ## Local setup
 
-Development runs locally (no Docker). You need Node 24 LTS — install it with
+Development runs locally (no Docker). You need Node 26 LTS — install it with
 any version manager (`fnm`, `mise`, `nvm`; the repo has `.nvmrc`) — and
 pnpm 12, then:
 
