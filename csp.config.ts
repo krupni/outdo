@@ -7,12 +7,7 @@
  */
 
 type FetchDirective =
-  | 'connect-src'
-  | 'script-src'
-  | 'style-src'
-  | 'img-src'
-  | 'font-src'
-  | 'frame-src'
+  'connect-src' | 'script-src' | 'style-src' | 'img-src' | 'font-src' | 'frame-src'
 
 /** Extra origins allowed on top of 'self', per directive. */
 export const allowedOrigins: Record<FetchDirective, readonly string[]> = {
