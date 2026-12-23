@@ -1,0 +1,9 @@
+.git
+.local
+coverage
+dist
+node_modules
+
+# Local values must not end up in an image; pass them as build arguments.
+.env
+.env.*

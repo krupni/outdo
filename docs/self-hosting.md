@@ -71,6 +71,21 @@ forks never deploy with someone else's IDs. The Pages workflow runs only when
 started by hand (Actions → Deploy to GitHub Pages → Run workflow); add a
 `push` trigger in your fork if you want a deploy after every push.
 
+**Docker.** The `Dockerfile` builds the site and serves it with nginx on port
+80, at the root path (`BASE_PATH` is not supported there). Pass the values as
+build arguments, because Vite puts them into the files at build time:
+
+```bash
+docker build \
+  --build-arg VITE_MS_CLIENT_ID=<your-client-id> \
+  --build-arg VITE_SITE_URL=https://todo.example.com \
+  -t outdo .
+docker run -p 8080:80 outdo
+```
+
+Put it behind a proxy that adds HTTPS: Microsoft sign-in works only over
+HTTPS or on `localhost`.
+
 **Visit statistics (optional).** To count page views with Cloudflare Web
 Analytics (cookieless), add your site under Cloudflare → Web Analytics →
 _Add a site_ (JS snippet, no DNS change), and set its token as the
